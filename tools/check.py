@@ -179,6 +179,27 @@ def runtime_gate(res, man):
             res["problems"].append(f"{k} binds to runtime address {v}; the library entry there is {', '.join(names)}")
 
 
+def project_headers(src: Path) -> dict:
+    """Project headers visible to `#include "x.h"` in SRC: every src/*.h, overridden by *.h next to SRC (a worker
+    directory may carry rewritten headers).  Compiles copy exactly these files next to the compiled copy."""
+    out = {p.name.lower(): p for p in sorted((ROOT / "src").glob("*.h"))}
+    if src.parent.resolve() != (ROOT / "src").resolve():
+        out.update({p.name.lower(): p for p in sorted(src.parent.glob("*.h"))})
+    return dict(sorted(out.items()))
+
+
+def headers_digest(src: Path) -> str:
+    h = hashlib.sha256()
+    for name, p in project_headers(src).items():
+        h.update(name.encode() + b"\0" + hashlib.sha256(p.read_bytes()).hexdigest().encode() + b"\n")
+    return h.hexdigest()
+
+
+def _copy_headers(src: Path, dest: Path):
+    for name, p in project_headers(src).items():
+        shutil.copyfile(p, dest / name.upper())
+
+
 def compile_candidate(src: Path, profile: str, outdir: Path, host: str = "nt"):
     cfg = dosrun.config()
     prof = cfg["profiles"][profile]
@@ -220,6 +241,7 @@ def compile_candidate(src: Path, profile: str, outdir: Path, host: str = "nt"):
         args = [*prof["flags"], f"-fo={win(obj)}", f"-i={win(ROOT / 'include')}", src.name]
     if host == "dosbox":  # DOS paths: compile a copy inside the work dir
         shutil.copyfile(src, outdir / "CAND.C")
+        _copy_headers(src, outdir)
         args = [a for a in args if not a.startswith(("-fo=", "-i=")) and a != src.name] + ["-fo=CAND.OBJ", "CAND.C"]
         r = dosrun.run(tool, args, install=prof["install"], cwd=outdir, host="dosbox")
         if (outdir / "CAND.OBJ").exists():
@@ -232,6 +254,7 @@ def compile_candidate(src: Path, profile: str, outdir: Path, host: str = "nt"):
         sd = Path(tempfile.mkdtemp(prefix="c", dir=short_root))
         try:
             shutil.copyfile(src, sd / "CAND.C")
+            _copy_headers(src, sd)
             args = [a for a in args if not a.startswith(("-fo=", "-i=")) and a != src.name] + ["-fo=CAND.OBJ", "CAND.C"]
             r = dosrun.run(tool, args, install=prof["install"], cwd=sd)
             if (sd / "CAND.OBJ").exists():

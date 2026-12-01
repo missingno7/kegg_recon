@@ -12,7 +12,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## TextRenderState
 
 - **Size:** 36 bytes.
-- **Units:** `src/u_00708.c`, `src/u_0b1df.c`.
+- **Units:** `src/menu.c`, `src/text.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -31,7 +31,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## BobFrameMetrics
 
 - **Size:** 18 bytes.
-- **Units:** `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_06b02.c`, `src/u_07f8a.c`, `src/u_082cc.c`, `src/u_08585.c`, `src/u_095ee.c`.
+- **Units:** `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/play.c`, `src/tiles.c`, `src/tracks.c`, `src/ball.c`, `src/sprbound.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -48,7 +48,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 100 bytes.
 - **Unified former names:** DisplayState, VgaDisplayState.
-- **Units:** `src/t19_sys.c`, `src/u_00010.c`, `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_05966.c`, `src/u_06b02.c`, `src/u_07f8a.c`, `src/u_0b804.c`, `src/u_0dfc3.c`, `src/u_0e914.c`, `src/u_0e9dd.c`, `src/u_0ed38.c`.
+- **Units:** `src/system.c`, `src/game.c`, `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/enemshot.c`, `src/play.c`, `src/tiles.c`, `src/scrdump.c`, `src/vga.c`, `src/scroll.c`, `src/palette.c`, `src/page.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -81,7 +81,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## EnemyProjectile
 
 - **Size:** 40 bytes.
-- **Units:** `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_0608a.c`, `src/u_06b02.c`, `src/u_07bd5.c`, `src/u_07f8a.c`, `src/u_08585.c`.
+- **Units:** `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/shots.c`, `src/play.c`, `src/anim.c`, `src/tiles.c`, `src/ball.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 - **PROVEN per-unit variant:** U05966 declares `animation_sequence` as `int`. `update_enemy_projectiles` subtracts 8 from this byte cursor; pointer subtraction would scale by `sizeof(SpriteFrame)`. The candidate has a one-line source comment at the declaration, and the unit plus whole-image gates pass.
 
@@ -102,7 +102,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## FallingSpell
 
 - **Size:** 18 bytes.
-- **Units:** `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_06b02.c`, `src/u_07bd5.c`.
+- **Units:** `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/play.c`, `src/anim.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -117,7 +117,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## HighScoreName
 
 - **Size:** 9 bytes.
-- **Units:** `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`.
+- **Units:** `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -127,7 +127,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## HighScoreRecord
 
 - **Size:** 25 bytes.
-- **Units:** `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`.
+- **Units:** `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -141,7 +141,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## PlayerShot
 
 - **Size:** 20 bytes.
-- **Units:** `src/u_05966.c`, `src/u_0608a.c`, `src/u_07bd5.c`, `src/u_07f8a.c`.
+- **Units:** `src/enemshot.c`, `src/shots.c`, `src/anim.c`, `src/tiles.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -155,7 +155,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 ## Racket
 
 - **Size:** 124 bytes.
-- **Units:** `src/u_00010.c`, `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_0608a.c`, `src/u_07bd5.c`, `src/u_0814b.c`, `src/u_08585.c`.
+- **Units:** `src/game.c`, `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/shots.c`, `src/anim.c`, `src/keyctrl.c`, `src/ball.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -196,7 +196,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 10 bytes.
 - **Unified former names:** SpriteUpdateListEntry.
-- **Units:** `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_0608a.c`, `src/u_06b02.c`, `src/u_07bd5.c`, `src/u_07f8a.c`, `src/u_082cc.c`, `src/u_08585.c`, `src/u_0c886.c`.
+- **Units:** `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/shots.c`, `src/play.c`, `src/anim.c`, `src/tiles.c`, `src/tracks.c`, `src/ball.c`, `src/imgrot.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -210,7 +210,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 8 bytes.
 - **Unified former names:** Frame.
-- **Units:** `src/d_025ec.c`, `src/u_00010.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_0608a.c`, `src/u_06b02.c`, `src/u_07bd5.c`, `src/u_07f8a.c`, `src/u_08585.c`.
+- **Units:** `src/colanim.c`, `src/game.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/shots.c`, `src/play.c`, `src/anim.c`, `src/tiles.c`, `src/ball.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -222,7 +222,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 8 bytes.
 - **Unified former names:** digit_entry.
-- **Units:** `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`.
+- **Units:** `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -234,7 +234,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 16 bytes.
 - **Unified former names:** AudioRequestEntry.
-- **Units:** `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_04cf2.c`, `src/u_05966.c`, `src/u_0608a.c`, `src/u_06b02.c`, `src/u_0c14b.c`.
+- **Units:** `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/racket.c`, `src/enemshot.c`, `src/shots.c`, `src/play.c`, `src/audio.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -248,7 +248,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 10 bytes.
 - **Unified former names:** Grad.
-- **Units:** `src/u_00708.c`, `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_09640.c`.
+- **Units:** `src/menu.c`, `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/gradient.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -266,7 +266,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 24 bytes.
 - **Unified former names:** Iter24.
-- **Units:** `src/u_02f0c.c`, `src/u_03caa.c`, `src/u_03e75.c`, `src/u_04066.c`, `src/u_05966.c`, `src/u_07bd5.c`, `src/u_07f8a.c`, `src/u_082cc.c`, `src/u_095ee.c`.
+- **Units:** `src/level.c`, `src/lvltimer.c`, `src/gamekey.c`, `src/spells.c`, `src/enemshot.c`, `src/anim.c`, `src/tiles.c`, `src/tracks.c`, `src/sprbound.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -282,7 +282,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 48 bytes.
 - **Unified former names:** Iter48.
-- **Units:** `src/u_05966.c`, `src/u_07f8a.c`, `src/u_082cc.c`, `src/u_095ee.c`.
+- **Units:** `src/enemshot.c`, `src/tiles.c`, `src/tracks.c`, `src/sprbound.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -304,7 +304,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 32 bytes.
 - **Unified former names:** Spr.
-- **Units:** `src/u_05966.c`, `src/u_07bd5.c`.
+- **Units:** `src/enemshot.c`, `src/anim.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -327,7 +327,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 10 bytes.
 - **Unified former names:** f85a4_edge.
-- **Units:** `src/u_05966.c`, `src/u_08585.c`.
+- **Units:** `src/enemshot.c`, `src/ball.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -341,7 +341,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 40 bytes.
 - **Unified former names:** f85a4_local.
-- **Units:** `src/u_05966.c`, `src/u_08585.c`.
+- **Units:** `src/enemshot.c`, `src/ball.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |
@@ -352,7 +352,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 
 - **Size:** 4 bytes.
 - **Unified former names:** BF4_0_2.
-- **Units:** `src/u_05966.c`, `src/u_0608a.c`.
+- **Units:** `src/enemshot.c`, `src/shots.c`.
 - **Evidence:** layout **PROVEN** by packed-1 inventory and exact whole-image gate; descriptive roles **STRONG** unless marked unresolved below.
 
 | Offset | Type | Field | Meaning |

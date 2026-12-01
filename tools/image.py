@@ -374,7 +374,8 @@ def cache_compile(ctx, src: Path, profile: str, cache: Path):
     inc = b"".join(p.read_bytes() for p in sorted((ROOT / "include").rglob("*")) if p.is_file()) \
         if (ROOT / "include").exists() else b""
     key = hashlib.sha256(json.dumps({"format": CACHE_FORMAT, "src_sha256": src_sha, "identity": ident_sha,
-                                     "include": hashlib.sha256(inc).hexdigest()}, sort_keys=True).encode()).hexdigest()
+                                     "include": hashlib.sha256(inc).hexdigest(),
+                                     "headers": check.headers_digest(src)}, sort_keys=True).encode()).hexdigest()
     out = cache / f"{src.stem}-{key[:24]}.obj"
     meta_path = out.with_suffix(".json")
     fresh = bool(getattr(ctx, "fresh", False))

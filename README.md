@@ -13,7 +13,7 @@ docs/types.md; remaining historical oddities: docs/unresolved.md; SDL3 migration
 |---|---|
 | `assets/` | original game files (ignored; user supplied) |
 | `manifest.json` | the one canonical status file: original identities, functions/regions, status |
-| `src/`, `asm/` | canonical reconstructed C / hand-written assembly (only verified material) |
+| `src/`, `asm/` | canonical reconstructed C / hand-written assembly (only verified material); 8.3 module names (`ball.c`, `menu.c`, `modplay.asm`, ...), shared types and constants in `src/{hw,vga,gfx,sound,game}.h` (hashes recorded in manifest.json `headers`) |
 | `tools/` | small deterministic tools (see below) |
 | `toolchain/` | `toolchain.json` (pinned installs, hashes, provenance, profiles), `install.py` |
 | `docs/` | `evidence.md` (hypothesis register), `bootstrap.md` (lessons from earlier projects) |
@@ -42,7 +42,7 @@ install lock, Watcom `H/` tree hash). Only `--fresh` is used to freeze or to acc
 | original `KE.EXE` (oracle) | `assets/KE.EXE` (user supplied, ignored) | `5a465cc78d7ef797934f4a95029a278ff10c1ae547ce0cd067eb8c076f50b7ee` (210031 bytes) | `tools/oracle.py` (check.py, image.py fail closed); also `manifest.json` `original` |
 | Watcom C/C++32 10.0 GA (compiler `wcc386`, `wlink`, clib3s/math387s/emu387, `wstub`, `H/`) | `C:/tools/watcom-10.0` | tree `5498d143742753b52bdc57c5f76f27d1da224b1996e40ad316fa1a5f681a8157` (2965 files); archive `deaddoomer_WATCOM.zip` `7bf0b04c1d076400bf998a8ad2e2fe1fb7e4d61382b7079b07ed5b282e17a27b` | `install.py --verify`; every launched image (`BINNT/*` stub, `BINB/*` payload, `BIN/wlink.exe`, `BIN/dos4gw.exe`) and each library by `tools/dosrun.py` / `image.py` before use |
 | Borland TASM 3.1 (all `game-asm-tasm31` modules) | `C:/tools/watcom-10.0/BIN/TASM.EXE` | `80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea` | `install.py`, `dosrun.py` per run |
-| DOSBox-X 2022.09.0 (host of `game-c-ot-dos`: `src/t06.c`, `src/t08.c`) | `C:/tools/dosbox-x/dosbox-x.exe` (or `KEGG_DOSBOX_X`) | `b028a4d328302ea270722dec69f3ec3a10ebf76beba72a51970db33a88df2bf6` | `install.py`, `dosbox.py` / `dosrun.py` per run |
+| DOSBox-X 2022.09.0 (host of `game-c-ot-dos`: `src/timer.c`, `src/picture.c`) | `C:/tools/dosbox-x/dosbox-x.exe` (or `KEGG_DOSBOX_X`) | `b028a4d328302ea270722dec69f3ec3a10ebf76beba72a51970db33a88df2bf6` | `install.py`, `dosbox.py` / `dosrun.py` per run |
 | MS-DOS Player (ReC98 P0281 build; host of TASM/MASM) | `C:/tools/nmlgcdos/msdos.exe` | `f7f6cb0a3e816c5edb13112d327c1bddbf7463fe7bf9a005ca1eb5317751bd02` | `install.py`, `dosrun.py` per run |
 | capstone 5.0.7 (py3-none-win_amd64 wheel; disassembly, rel32 decoding) | `build/pylib` (ignored) | tree `65446f83f0aef8bc765ee6c6ff6e4bbe082e34c3343d2b25fbbce3a34463c800` (65 files, `__pycache__` excluded) | `install.py --verify` |
 | control installs (not used by the canonical build): Watcom 10.0a, 9.5b, MASM 5.00/5.10/5.10A/6.00, TASM 1.00/1.01/2.00/2.01 | `C:/tools/...` | trees / key files in `toolchain/toolchain.json` | `install.py --verify` (missing = failure) |
@@ -80,6 +80,8 @@ python tools/dosrun.py wcc386 -3s -d2 -s foo.c      # pinned tool, clean environ
 | `python tools/namefit.py PLAN.json --compile` | rename pre-check: which renames change an importer's object layout |
 | `python tools/structure.py src/X.c --out DIR` | verified goto -> structured C rewriting (docs/compiler-notes.md control-flow rules) |
 | `python tools/status.py` | progress from manifest.json |
+| `python tools/reseal.py [--move OLD=NEW ...] [--fresh]` | supervisor: accept byte-neutral edits made in src/ (file moves, headers, comments): re-records source/header hashes, then `validate --image`; rolls back on failure |
+| `python tools/bsscheck.py SRC.c` | seconds: a unit's `_BSS` publics at their original relative offsets (the unit check cannot see `_BSS` placement; only the image link can) |
 | `tools/le.py`, `omf.py`, `omfwrite.py`, `libscan.py`, `inventory.py`, `tumap.py`, `show.py`, `dosrun.py`, `dosbox.py` | readers/writers and runners |
 
 Docs: `docs/evidence.md` (what is proven), `docs/compiler-notes.md` (Watcom idioms), `docs/grinding.md` and

@@ -111,7 +111,7 @@ Idioms (all under `-d2`; `->` = emitted code; probe file in parentheses)
   wrong slot order usually means a wrong prototype, a wrong narrow/wide local or return type, or a missing
   nested-block auto. `tools/lift.py` inverts this rule; use it to get a consistent declaration set.
 
-## Operand evaluation order and expression temps (worker `hard`, probes `build/workers/hard/p/t3..t10.c`, `dis.py`)
+## Operand evaluation order and expression temps (worker `hard`, probes `build/workers/hard/p/t3..gif.c`, `dis.py`)
 - Binary operators (`+`, `<`, ...) evaluate the *deeper* operand tree first; on a tie the left one goes first.
   No-op conversion nodes count as a level: int<->unsigned (explicit cast or usual arithmetic conversion),
   short->int (`movsx`), integer->pointer cast; pointer->pointer casts and constant struct/array offsets
@@ -127,7 +127,7 @@ Idioms (all under `-d2`; `->` = emitted code; probe file in parentheses)
     f_7bf4 EXACT with `struct Frame { unsigned img; int time; } *f;` and `g_8db4 = p->e + p->f->img;`.
   - `if ((xs = bx + b.ox) + b.w < (ax = x + a.ox))`: the left (assignment + movsx) is deeper -> computed first
     into EDX, compare `cmp edx,[ax]; jl` (f_b6e4). With `... + mx` (int) on the right side the original's
-    `cmp eax,edx; jg` comes from writing `(ax = x + a.ox) + mx > (xs = bx + b.ox) + b.w` (f_b76c) (`t10.c`).
+    `cmp eax,edx; jg` comes from writing `(ax = x + a.ox) + mx > (xs = bx + b.ox) + b.w` (f_b76c) (`gif.c`).
 - Assignment inside a condition keeps the `mov [slot],r; cmp r2,[slot]` reload (as `asgcond.c`).
 - A call result copied *before* the caller's `add esp,N` (`call f; mov ebx,eax` or `mov [ebp-8],eax; add esp,8`)
   is a temporary inside a larger expression; a named-local assignment statement stores *after* `add esp`.
