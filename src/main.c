@@ -1,3 +1,4 @@
+#include "gfx.h"
 /* Start the game and handle the display-copy key. */
 #include <stdlib.h>
 #define MINIMUM_CONVENTIONAL_MEMORY_BYTES 0x1f40
@@ -15,16 +16,16 @@ extern unsigned char *buf_lim;
 extern int (*decode_hook)(void);
 extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
-extern unsigned char sprite_commands[];
+extern struct SpriteDrawCommand sprite_commands[];
 extern unsigned char *file_buf_ptr;
 extern int decode_and_verify_asset(void);
 extern int sys_report(int, int, unsigned);
 extern void sysinit(int, int, int, int);
-extern int check_hardware(unsigned);
-extern void fatal_exit(unsigned, unsigned);
+extern int check_hardware(unsigned long);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void run_main_menu(void);
-extern void set_image_pages(unsigned char *, int, short, unsigned char *, unsigned char *);
-extern unsigned char *alloc_heap_block(int);
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
+extern void *alloc_heap_block(int byte_count);
 extern unsigned char prior_key_ascii;
 extern unsigned char current_ascii;
 extern void toggle_audio_transfer_mode(void);

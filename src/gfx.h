@@ -8,7 +8,7 @@ struct SpriteFrame {
 };
 
 struct SpriteDrawCommand {
-    int sprite_or_frame;
+    unsigned char *sprite_or_frame;
     short x;
     short y;
     short flags;

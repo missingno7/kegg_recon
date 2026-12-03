@@ -32,46 +32,46 @@ extern void move_mouse_to(int, int);
 extern void update_racket_movement_bounds(void);
 extern void resize_racket(void);
 extern int get_racket_sprite_height(void);
-extern void load_next_file(int);
-extern void load_picture_keep(int); /* External helper called with monster_anim_fname. */
+extern int load_next_file(char *file_path);
+extern int load_picture_keep(char *filename);
 extern void stop_audio_stream(void);
 extern void spawn_player_shot(unsigned char, int, int, int);
 extern void update_player_shots(void);
 extern void set_mouse_horizontal_bounds(int, int);
 extern void set_mouse_vertical_bounds(int, int);
 extern struct Racket *racket_object;
-extern int game_art_base;
+extern unsigned char *game_art_base;
 extern struct SpriteDrawCommand *image_buffer_cursor;
-extern unsigned char *player_key_flags;
+extern struct PlayerInputFlags *player_key_flags;
 extern int game_ball_slot;
 extern int current_ball_count;
 extern int motion_dir;
-extern int file_buf_ptr; /* Shared cursor/base for the asset blocks loaded here. */
+extern unsigned char *file_buf_ptr;
 extern int previous_level_art_base;
-extern int audio_request_entries;
-extern int level_art_load_base;
-extern int n_read; /* Shared image/audio buffer capacity. */
-extern int vga_buffer_base;
+extern struct AudioRequest *audio_request_entries;
+extern unsigned char *level_art_load_base;
+extern int n_read;
+extern unsigned char *vga_buffer_base;
 extern int brick_art_start;
 extern unsigned char *spell_art_base;
 extern unsigned char *enemy_picture;
-extern int monster_art;
-extern int sprite_memory_base;
-extern int game_sprite_base;
+extern unsigned char *monster_art;
+extern unsigned char *sprite_memory_base;
+extern unsigned char *game_sprite_base;
 extern int player_shot_total;
 extern short sound_blaster_detected;
 extern unsigned short mouse_btn_old;
 extern unsigned short mouse_btn;
 extern struct AudioRequest level_audio_requests[];
-extern int main_palette_fn;
-extern int brick_sprite_fn;
-extern int spell_sprite_fn;
-extern int foe_sprite_fn;
-extern int racket_sprite_filename;
-extern int digit_sprite_filename;
-extern int monster_sprite_filename;
-extern int monster_anim_fname;
-extern int main_screen_data_filename;
+extern char *main_palette_fn;
+extern char *brick_sprite_fn;
+extern char *spell_sprite_fn;
+extern char *foe_sprite_fn;
+extern char *racket_sprite_filename;
+extern char *digit_sprite_filename;
+extern char *monster_sprite_filename;
+extern char *monster_anim_fname;
+extern char *main_screen_data_filename;
 extern struct GameBall *current_ball_pointer;
 extern struct GameBall game_balls[];
 extern int work_value;
@@ -81,7 +81,7 @@ extern int sprite_frame_offset_scratch;
 extern int result;
 extern int (*current_spell_effect_handler)(void);
 extern int (*spell_effect_handlers[])(void);
-extern void *palette_base;
+extern unsigned char *palette_base;
 extern int moving_target_number;
 extern int moving_target_count;
 extern struct EnemyProjectile *moving_target_cursor;
@@ -89,26 +89,26 @@ extern struct EnemyProjectile moving_target_records[];
 extern struct SpriteFrame racket_sprite_frames[];
 extern short mouse_x_average_recent;
 extern short mouse_y_mean_recent;
-extern void spawn_falling_spell(int, int, int, int);
-extern void spawn_animated_sprite(int, int, int, int, int, int, int);
-extern int next_random_value();
+extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
+extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+extern int next_random_value(void);
 extern void spawn_enemy_projectile(int, int, int, int);
 extern void move_enemy_projectiles(void);
-extern int file_mark;
+extern unsigned char *file_mark;
 extern unsigned char bonus_index;
 extern unsigned char level_number;
 extern int remaining_brick_count;
 extern int enemy_timer;
 extern int enemy_spawn_wait_time;
 extern int enemy_cursor;
-extern int scratch;
-extern int ptrbuf;
-extern int bonus_animations_by_type[];
+extern unsigned scratch;
+extern struct SpriteFrame *ptrbuf;
+extern struct SpriteFrame *bonus_animations_by_type[];
 extern unsigned char spell_slots[];
 extern struct GameProgressState *score_state;
-extern unsigned char collision_animation_frames[];
-extern unsigned char racket_spell_animation_frames[];
-extern unsigned char spell_impact_animation_frames[];
+extern struct SpriteFrame collision_animation_frames[];
+extern struct SpriteFrame racket_spell_animation_frames[];
+extern struct SpriteFrame spell_impact_animation_frames[];
 extern unsigned char *sprite_frame_pointer;
 extern struct PlayerShot player_shot_records[];
 extern struct BrickCell brick_code_map[];
@@ -130,15 +130,15 @@ extern void process_brick_hit(int, int, int, int);
 extern void draw_level_tile_on_pages(int, int, int);
 extern void queue_timed_level_change(int, int);
 extern void remove_player_shot(void);
-extern void get_sprite_bounds(void *, unsigned char *);
-extern void get_sprite_collision_bounds(void *, unsigned char *);
+extern void get_sprite_bounds(void *, void *);
+extern void get_sprite_collision_bounds(void *, void *);
 extern int rectangles_intersect(void *, void *);
 extern void play_audio_request_at(int, int);
 void *memcpy(void *, const void *, size_t);
 
 /* Loads the palette followed immediately by the brick sprite block. */
 void load_palette(void) {
-    palette_base = (void *)file_buf_ptr;
+    palette_base = file_buf_ptr;
     vga_buffer_base = file_buf_ptr;
     load_next_file(main_palette_fn);
     file_buf_ptr -= n_read - 0x300;
@@ -148,9 +148,9 @@ void load_palette(void) {
 
 /* Loads the spell, enemy, racket, and digit sprite assets for a level. */
 void load_enemy(void) {
-    spell_art_base = (unsigned char *)file_buf_ptr;
+    spell_art_base = file_buf_ptr;
     load_next_file(spell_sprite_fn);
-    enemy_picture = (unsigned char *)file_buf_ptr;
+    enemy_picture = file_buf_ptr;
     load_next_file(foe_sprite_fn);
     game_art_base = file_buf_ptr;
     load_next_file(racket_sprite_filename);
@@ -168,7 +168,7 @@ void load_monster_art(void) {
 
 void prep_level(void) {
     file_mark = file_buf_ptr;
-    audio_request_entries = (int)level_audio_requests;
+    audio_request_entries = level_audio_requests;
     stop_audio_stream();
     for (temp = 0; temp < 0x6e; ++temp)
         level_audio_requests[temp].source_address -= previous_level_art_base;
@@ -184,9 +184,9 @@ void prep_level(void) {
 /* Handle shot cooldown, firing input, and updates to active shots. */
 void shot_cd(void) {
     /* Racket bytes 0x60..0x70 carry shot controls here and spell parameters in other states. */
-    if (racket_object->spell_anim_timer == 0 && (player_key_flags[0] & PLAYER_KEY_FIRE_HELD_FLAG)) {
+    if (racket_object->spell_anim_timer == 0 && (player_key_flags->control_flags & PLAYER_KEY_FIRE_HELD_FLAG)) {
         if (player_shot_total < racket_object->spell_parameter_68) {
-            if ((mouse_btn_old != mouse_btn && (mouse_btn & MOUSE_SECOND_BUTTON_MASK)) || (player_key_flags[0] & PLAYER_KEY_FIRE_FLAG)) {
+            if ((mouse_btn_old != mouse_btn && (mouse_btn & MOUSE_SECOND_BUTTON_MASK)) || (player_key_flags->control_flags & PLAYER_KEY_FIRE_FLAG)) {
                 spawn_player_shot((unsigned char)racket_object->spell_parameter_6c, racket_object->spell_parameter_70,
                        racket_object->x, racket_object->y);
                 racket_object->spell_anim_timer = racket_object->spell_anim_index;
@@ -209,16 +209,16 @@ void update_player_shots(void)
     player_shot_cursor = player_shot_records;
     for (player_shot_index = 0; player_shot_index < player_shot_total; ++player_shot_index) {
         player_shot_cursor->y += player_shot_cursor->vertical_speed;
-        sprite_frame_pointer = (unsigned char *)player_shot_cursor->sprite_offset;
+        sprite_frame_pointer = player_shot_cursor->sprite_offset;
         collision_box_a_left = player_shot_cursor->x;
         collision_box_a_top = player_shot_cursor->y;
         get_sprite_bounds(&collision_box_a_left, sprite_frame_pointer);
             if (sprite_rect_a_right > PLAYER_SHOT_OUTSIDE_RIGHT_EDGE || collision_box_a_left < 0 || sprite_bounds_a_bottom > PLAYER_SHOT_OUTSIDE_BOTTOM_EDGE || collision_box_a_top < PLAYFIELD_TOP_EDGE) {
             if ((player_shot_cursor->flags & PLAYER_SHOT_KIND_MASK) == PLAYER_SHOT_KIND_EXPLOSIVE) {
-                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)enemy_picture, (int)collision_animation_frames, 1);
+                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)enemy_picture, collision_animation_frames, 1);
                 submit_audio_request(0x57);
             } else {
-                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, 0x18, 0, 0, (int)spell_art_base, (int)spell_impact_animation_frames, 1);
+                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, 0x18, 0, 0, (int)spell_art_base, spell_impact_animation_frames, 1);
             }
             remove_player_shot();
             continue;
@@ -227,7 +227,7 @@ void update_player_shots(void)
         for (moving_target_number = 0; moving_target_number < moving_target_count; ++moving_target_number) {
             collision_box_b_left = moving_target_cursor->x;
             b_box_top = moving_target_cursor->y;
-            get_sprite_collision_bounds(&collision_box_b_left, (void *)moving_target_cursor->sprite_info);
+            get_sprite_collision_bounds(&collision_box_b_left, moving_target_cursor->sprite_info);
             if (rectangles_intersect(&collision_box_a_left, &collision_box_b_left)) {
                 moving_target_cursor->flags |= ENEMY_PROJECTILE_HIT_BY_SHOT_FLAG;
                 if ((player_shot_cursor->flags & PLAYER_SHOT_KIND_MASK) == PLAYER_SHOT_KIND_EXPLOSIVE) {
@@ -241,7 +241,7 @@ void update_player_shots(void)
                     moving_target_cursor->velocity_y += player_shot_cursor->vertical_speed >> 1;
                 }
                 if ((player_shot_cursor->flags & PLAYER_SHOT_KIND_MASK) != PLAYER_SHOT_KIND_EXPLOSIVE) {
-                    spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)spell_art_base, (int)racket_spell_animation_frames, 1);
+                    spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)spell_art_base, racket_spell_animation_frames, 1);
                     remove_player_shot();
                     goto next_player_shot; /* Move on after the collision consumes this shot. */
                 }
@@ -288,14 +288,14 @@ void update_player_shots(void)
                             draw_level_tile_on_pages(row_y, row_offset, current_brick_code);
                         }
                         play_audio_request_at(0xc, 0x19);
-                        ptrbuf = (int)racket_spell_animation_frames;
+                        ptrbuf = racket_spell_animation_frames;
                     } else {
                         if (current_brick_code < 0x91 || current_brick_code > 0x100) goto skip_unsupported_brick; /* Ignore unsupported bonus tile codes. */
                         if (current_brick_code >= 0xf5 && current_brick_code <= 0xf7) {
                             play_audio_request_at(0x2e, 0x32);
                             motion_dir = -1;
                             resize_racket();
-                            ptrbuf = (int)spell_impact_animation_frames;
+                            ptrbuf = spell_impact_animation_frames;
                         } else if (current_brick_code >= 0xfa && current_brick_code <= 0x100) {
                             play_audio_request_at(1, 9);
                             if (!--cell_cursor[row_y].drop_value) {
@@ -303,10 +303,10 @@ void update_player_shots(void)
                                 queue_timed_level_change(current_brick_code, row_y + row_offset);
                                 process_brick_hit(row_y, row_offset, 0, player_shot_cursor->vertical_speed);
                             }
-                            ptrbuf = (int)racket_spell_animation_frames;
+                            ptrbuf = racket_spell_animation_frames;
                         } else {
                             play_audio_request_at(0x2a, 0x2d);
-                            ptrbuf = (int)spell_impact_animation_frames;
+                            ptrbuf = spell_impact_animation_frames;
                         }
                     }
                     spawn_animated_sprite((row_y << 4) + 0x18, ((row_offset / 0x12) << 3) + 0x1c, 0, 0, (int)spell_art_base, ptrbuf, 1);
@@ -359,7 +359,7 @@ void spawn_player_shot(unsigned char shot_kind, int vertical_speed, int start_x,
             temp = 0x2342;
             submit_audio_request(0x66);
         }
-        player_shot_cursor->sprite_offset = (int)(spell_art_base + temp);
+        player_shot_cursor->sprite_offset = spell_art_base + temp;
         ((struct PlayerShotKindBits *)&player_shot_cursor->flags)->f = shot_kind;
         ++player_shot_total;
     }

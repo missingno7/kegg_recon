@@ -22,8 +22,8 @@ extern int check_ems_manager_signature(void);
 extern int detect_ems_manager(void);
 extern int detect_dpmi_host(void);
 extern int query_largest_dos_free_block(void);
-extern int alloc_heap_block(int);
-extern int free_heap_block(int);
+extern void *alloc_heap_block(int byte_count);
+extern void free_heap_block(void *memory_block);
 extern int detect_sound_blaster(void);
 extern int initialize_mouse_driver(void);
 extern int detect_joystick(void);
@@ -31,55 +31,55 @@ extern void poll_keyboard(void);
 extern int verify_timer(void);
 extern int measure_pit_channel0(void);
 extern unsigned int allocate_dpmi_memory(int);
-extern unsigned int query_largest_dpmi_free_block(void);
-extern void free_dpmi_memory(unsigned int);
+extern int query_largest_dpmi_free_block(void);
+extern void free_dpmi_memory(unsigned int memory_selector);
 extern void print_encoded_version(int);
 extern void set_mouse_bounds(int, int, int, int);
 extern void move_mouse_to(int, int);
-extern int set_display_mode(int);
+extern int set_display_mode(int mode);
 extern long cpu_type;
 extern unsigned long cpu_mode;
 extern unsigned long cpu_iopl;
-extern long largest_dos_free_block_bytes;
-extern unsigned int dpmi_err;
-extern unsigned int dos_memory_error;
+extern int largest_dos_free_block_bytes;
+extern unsigned dpmi_err;
+extern int dos_memory_error;
 extern unsigned int dpmi_selector_or_failure_marker;
-extern unsigned int heap_block;
+extern void *heap_block;
 extern unsigned int mouse_driver_version;
 extern unsigned int file_error;
 extern int (*decode_hook)();
 extern struct DisplayModeInfo vga_state;
-extern unsigned long keyboard_hook_flags;
-extern unsigned long irq_flags;
+extern int keyboard_hook_flags;
+extern int irq_flags;
 extern short page_idx;
 extern unsigned int sound_blaster_mixer_test;
-extern short key_irq;
+extern struct InterruptState key_irq;
 extern unsigned char sound_blaster_irq;
 extern unsigned char sound_blaster_dma_channel;
 extern union KeyboardKeyBitmap translated_key_bitmap[8];
 extern unsigned char prior_key_ascii;
 extern unsigned char ascii_key;
 extern unsigned long dos_version_packed;
-extern unsigned long windows_mode_code;
+extern int windows_mode_code;
 extern unsigned long vga_bios_version;
 extern unsigned long xms_driver_version;
 extern unsigned long ems_manager_version;
 extern unsigned long ems_manager_handle;
 extern unsigned long dpmi_version_bcd;
-extern unsigned long sound_blaster_dsp_version;
+extern unsigned sound_blaster_dsp_version;
 extern short sound_blaster_base_port;
 extern short timer_ok;
 extern void restore_system_interrupt_vectors(void);
-extern void fatal_exit(unsigned long, unsigned long);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void dispatch_keyboard(void);
 extern void update_mouse(void);
 extern void poll_joystick_ports(void);
-extern int set_vga_display_start(int);
+extern void set_vga_display_start(int offset);
 extern int initialize_keyboard_manager(int);
-extern int start_timer(int);
-extern void wait_for_tick(unsigned char);
+extern int start_timer(int rate);
+extern void wait_for_tick(short ticks);
 extern short keyboard_state;
-extern void (*key_action_hook)(unsigned long, unsigned long);
+extern void (*key_action_hook)(unsigned, char *);
 extern short *kbd_state_ptr;
 extern void (*kbd_irq_hook)(void);
 extern void (*kbd_poll_hook)(void);
@@ -210,7 +210,7 @@ char **error_message_categories[11] = {
     &system_message_text[90]
 };
 unsigned fatal_error_code;
-unsigned fatal_error_message;
+char *fatal_error_message;
 #define MSG_MISSING_VGA system_message_text[1]
 #define MSG_MISSING_386_CPU system_message_text[2]
 #define MSG_MISSING_MOUSE system_message_text[3]
@@ -348,7 +348,7 @@ int sys_report(int conventional_memory_bytes,int extended_memory_bytes,unsigned 
         }
         if(dos_memory_error==0) free_heap_block(heap_block);
         allocate_dpmi_memory(conventional_memory_bytes);
-        printf(MSG_EXTENDED_MEMORY_AVAILABLE,extended_memory_bytes/1024,(int)query_largest_dpmi_free_block()/1024,(largest_dos_free_block_bytes-conventional_memory_bytes)/1024);
+        printf(MSG_EXTENDED_MEMORY_AVAILABLE,extended_memory_bytes/1024,query_largest_dpmi_free_block()/1024,(largest_dos_free_block_bytes-conventional_memory_bytes)/1024);
         if(dpmi_err==0) free_dpmi_memory(dpmi_selector_or_failure_marker);
     }
     if((report_flags&REPORT_MOUSE)!=0) if(initialize_mouse_driver()==-1) {
@@ -367,7 +367,7 @@ int sys_report(int conventional_memory_bytes,int extended_memory_bytes,unsigned 
             if(sound_blaster_irq==0xff) printf(MSG_SOUND_BLASTER_IRQ_MISSING,sound_blaster_base_port,sound_blaster_irq,sound_blaster_dma_channel);
             else if(sound_blaster_dma_channel==0xff) printf(MSG_SOUND_BLASTER_DMA_MISSING,sound_blaster_base_port,sound_blaster_irq,sound_blaster_dma_channel);
             printf(MSG_PRESS_SPACE_TO_CONTINUE);
-            if(key_irq==-1) {
+            if(key_irq.status==-1) {
                 do {
                     poll_keyboard();
                 }
@@ -479,7 +479,7 @@ void restore_system_interrupt_vectors(void) {
     _enable();
 }
 
-void fatal_exit(unsigned long error_code,unsigned long error_message) {
+void fatal_exit(unsigned error_code,char *error_message) {
     fatal_error_code=error_code;
     fatal_error_message=error_message;
     exit(0);

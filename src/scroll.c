@@ -1,3 +1,4 @@
+#include "hw.h"
 /* Saves and restores BIOS and VGA display state. */
 #include <i86.h>
 #include <stdlib.h>
@@ -14,10 +15,10 @@ extern short video_restore_registered;
 
 /* Timer callbacks and retrace waits bracket BIOS mode changes. */
 extern void reset_timer(void);
-extern void start_timer(int);
+extern int start_timer(int rate);
 extern void restore_bios(void);
 void save_bios(void);
-extern short tmr_rec;
+extern struct InterruptState tmr_rec;
 
 extern struct VideoModeInfo video_mode_table[];
 
@@ -27,7 +28,7 @@ extern int clear_video_bytes_entry(int, int);
 extern void set_vga_memory_layout(int);
 void restore_vga_register_preset(struct VgaRegisterPreset *preset);
 extern void initialize_vga_map_mask(void);
-extern void clear_draw_page(short);
+extern void clear_draw_page(short page);
 extern void clear_vga_palette(void);
 
 extern short vga_register_state_saved;
@@ -36,10 +37,10 @@ extern void _disable(void);
 extern void _enable(void);
 extern int update_crtc_register(unsigned char, unsigned char, unsigned char);
 extern int old_display_mode;
-extern int fill_clipped_vga_rectangle();
+extern void fill_clipped_vga_rectangle(int page, int left, int top, int right, int bottom, int color);
 extern short page_idx;
 extern short drawpage;
-extern void set_vga_display_start(int);
+extern void set_vga_display_start(int offset);
 extern void advance_video_page_indices(void);
 
 extern int update_attr_register(unsigned char, unsigned char, unsigned char);
@@ -48,11 +49,11 @@ extern int palette_fade_first_index;
 extern int palette_fade_end_index;
 extern int palette_fade_delay_ticks;
 extern void write_dac_palette(void *, int, int, int);
-extern void wait_for_tick(short);
+extern void wait_for_tick(short ticks);
 extern short vga_palette_saved;
 extern int outp(int, int);
 extern int inp(int);
-extern void write_vga_palette(void *);
+extern void write_vga_palette(void *palette_bytes);
 extern void set_vga_palette_rgb(unsigned char, unsigned char, unsigned char, unsigned char);
 extern short flip_source_page_index;
 extern short flip_destination_page_index;
@@ -61,7 +62,7 @@ void save_bios(void);
 
 void restore_bios(void);
 
-int set_display_mode(int requested_mode_id);
+int set_display_mode(int mode);
 
 void save_vga_state(void);
 
@@ -73,7 +74,7 @@ void restore_vga_register_preset(struct VgaRegisterPreset *preset);
 
 void initialize_vga_map_mask(void);
 
-void clear_draw_page(short page_index);
+void clear_draw_page(short page);
 
 void set_video_viewport(int left, int top, int right, int bottom);
 
@@ -125,9 +126,9 @@ void advance_video_page_indices(void);
 
 void display_next_video_page(void);
 
-void draw_page(int page_index);
+void draw_page(int page);
 
-void set_vga_display_start(int start_address);
+void set_vga_display_start(int offset);
 /* Video mode records and VGA register presets. */
 extern short video_restore_registered;
 extern short bios_video_mode_saved;

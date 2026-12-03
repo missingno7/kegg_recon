@@ -35,26 +35,26 @@ extern void update_racket_movement_bounds(void);
 extern void resize_racket(void);
 extern int get_racket_sprite_height(void);
 extern int load_next_file(char *file_path);
-extern int load_picture_keep(int);
+extern int load_picture_keep(char *filename);
 extern void stop_audio_stream(void);
 extern void spawn_player_shot(unsigned char, int, int, int);
 extern void update_player_shots(void);
-void get_sprite_collision_bounds(int *rect, unsigned char *info);
-extern int next_packed_table_value(int *, struct SpriteFrame **);
-void get_sprite_bounds(int *rect, unsigned char *info);
+void get_sprite_collision_bounds(int *rect, void *info);
+extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
+void get_sprite_bounds(int *rect, void *info);
 extern int rectangles_intersect(void *, void *);
 extern void tick_racket_capture(void);
-extern void spawn_falling_spell(unsigned char, unsigned char, int, int);
-extern void spawn_animated_sprite(int, int, int, int, int, int, int);
+extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
+extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
 extern int next_random_value();
-extern unsigned char racket_shield_flash_frames[];
-extern unsigned char *best_of_the_bests_text;
-extern unsigned char *immortality_cheat_phrase;
-extern int falling_spell_cursor;
+extern struct SpriteFrame racket_shield_flash_frames[];
+extern char *best_of_the_bests_text;
+extern char *immortality_cheat_phrase;
+extern struct FallingSpell *falling_spell_cursor;
 extern int spell_cursor;
 extern int spell_count;
-extern char falling_spells[];
-extern char life_lost_flag;
+extern struct FallingSpell falling_spells[];
+extern unsigned char life_lost_flag;
 extern unsigned char arcade;
 struct SpriteFrame racket_movement_animation_frames[9] = { { 2, 4 }, { 172, 4 }, { 378, 4 }, { 638, 4 }, { 964, 4 }, { 1356, 4 }, { 2018, 4 }, { 2316, 4 }, { 0, - 8 }, };
 struct SpriteFrame racket_sprite_frames[14] = { { 2662, 0 }, { 3046, 0 }, { 3482, 0 }, { 3972, 0 }, { 4512, 0 }, { 5102, 0 }, { 5754, 0 }, { 6466, 0 }, { 7238, 0 }, { 8082, 0 }, { 8974, 0 }, { 9926, 0 }, { 10964, 0 }, { 0, - 13 }, };
@@ -82,9 +82,9 @@ extern struct PlayerInputFlags *player_key_flags;
 extern int game_ball_slot;
 extern int current_ball_count;
 extern int motion_dir;
-extern int file_buf_ptr;
-extern int audio_request_entries;
-extern int level_art_load_base;
+extern unsigned char *file_buf_ptr;
+extern struct AudioRequest *audio_request_entries;
+extern unsigned char *level_art_load_base;
 extern int level_art_base;
 extern unsigned char *enemy_picture;
 extern int n_read;
@@ -101,17 +101,17 @@ extern unsigned char bonus_index;
 extern unsigned char level_number;
 extern int remaining_brick_count;
 extern int enemy_timer;
-extern unsigned char enemy_spawn_wait_time[];
+extern int enemy_spawn_wait_time;
 extern int enemy_cursor;
-extern int scratch;
-extern unsigned char ptrbuf[];
+extern unsigned scratch;
+extern struct SpriteFrame *ptrbuf;
 extern unsigned char spell_slots[];
 extern struct GameProgressState *score_state;
 extern short sound_blaster_detected;
 extern unsigned short mouse_btn_old;
 extern unsigned short mouse_btn;
 extern struct AudioRequest level_audio_requests[];
-extern int main_screen_data_filename;
+extern char *main_screen_data_filename;
 extern struct GameBall *current_ball_pointer;
 extern struct GameBall game_balls[];
 extern int work_value;
@@ -129,9 +129,9 @@ extern short mouse_x_average_recent;
 extern short mouse_y_mean_recent;
 void load_monster_art(void);
 void prep_level(void);
-extern unsigned char collision_animation_frames[];
-extern unsigned char racket_spell_animation_frames[];
-extern unsigned char spell_impact_animation_frames[];
+extern struct SpriteFrame collision_animation_frames[];
+extern struct SpriteFrame racket_spell_animation_frames[];
+extern struct SpriteFrame spell_impact_animation_frames[];
 extern int sprite_frame_pointer;
 extern struct PlayerShot player_shot_records[];
 extern unsigned char brick_code_map[];
@@ -164,7 +164,7 @@ extern int enemy_health_current;
 extern struct DisplayModeInfo vga_state;
 extern unsigned char current_scan_code;
 extern unsigned char keyboard_scan_byte;
-extern void fatal_exit(unsigned long, unsigned long);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void copy_screen_span_entry(int, int, int, int, int);
 extern void handle_s_key(void);
 extern void restore_gameplay_display_mode(void);
@@ -180,15 +180,15 @@ extern void firein(void);
 extern void update_auxiliary_projectiles(void);
 extern void update_enemy_attack_cycle(void);
 extern void animate(void);
-extern void wait_for_tick(unsigned char);
-extern void plot_transformed_pixel(void *, int);
-extern void set_image_pages(int, int, short, int, int);
+extern void wait_for_tick(short ticks);
+extern void plot_transformed_pixel(unsigned char *pixels, int transform_index);
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
 extern void redraw_image_region(int, int);
 extern int random_in_range(int, int);
 extern void fade_dac(void *, int, int, int);
 extern void show_page(void);
 extern int palette_fade_delay_ticks;
-extern void write_vga_palette(void *);
+extern void write_vga_palette(void *palette_bytes);
 extern unsigned char difficulty_tier_index;
 extern int total_level_time;
 extern int enemy_max_health;
@@ -231,8 +231,8 @@ void update(void);
 void remove_game_ball(void);
 extern short history_mouse_x_0;
 extern short mouse_y_sample_0;
-extern int fill_clipped_vga_rectangle(int, int, int, int, int, int);
-extern void spawn_auxiliary_projectile(int, int, int, int, int, int, int);
+extern void fill_clipped_vga_rectangle(int page, int left, int top, int right, int bottom, int color);
+extern void spawn_auxiliary_projectile(int target_type, int damage, int x, int y, int velocity_x, int velocity_y, struct SpriteFrame *frame_sequence);
 extern struct AuxiliaryProjectile auxiliary_projectiles[];
 extern int frames_intersect_inset(struct BobFrameMetrics, int, int, struct BobFrameMetrics, int, int, int, int, int, int);
 extern struct AnimatedSprite sprite_animations[];
@@ -255,12 +255,12 @@ void queue_draws(void);
 extern unsigned char keyboard_cheat_flags;
 extern unsigned char prior_key_ascii;
 extern unsigned char current_ascii;
-extern int save_cur;
+extern struct SpriteDrawCommand *save_cur;
 extern short retrace_tick_count;
 extern short ticklim;
-extern unsigned char normal_ball_animation_frames[];
-extern unsigned char spell_ball_animation_frames[];
-extern unsigned char area_spell_ball_animation_frames[];
+extern struct SpriteFrame normal_ball_animation_frames[];
+extern struct SpriteFrame spell_ball_animation_frames[];
+extern struct SpriteFrame area_spell_ball_animation_frames[];
 extern int brick_x_index;
 extern int brick_y_index;
 extern int collision_box_b_right;
@@ -290,17 +290,17 @@ void update_enemy_projectiles(void)
     if (bonus_index) {
         if ((remaining_brick_count - moving_target_count) <= 0) goto move_existing_projectiles; /* Keep active projectiles moving after bonus spawns stop. */
         temp = BONUS_ENEMY_TELEGRAPH_TICKS;
-        *(int *)ptrbuf = (int)&bonus_sprite_animations[38];
+        ptrbuf = &bonus_sprite_animations[38];
     } else {
         temp = STANDARD_ENEMY_SPAWN_TICKS;
-        *(int *)ptrbuf = (int)&bonus_sprite_animations[7];
+        ptrbuf = &bonus_sprite_animations[7];
     }
     if (enemy_timer == temp) {
-        spawn_animated_sprite(ENEMY_WARNING_X, ENEMY_WARNING_Y, 0, 0, (int)enemy_picture, *(int *)ptrbuf, 1);
+        spawn_animated_sprite(ENEMY_WARNING_X, ENEMY_WARNING_Y, 0, 0, (int)enemy_picture, ptrbuf, 1);
     }
     --enemy_timer;
     if (enemy_timer <= 0) {
-        enemy_timer = *(int *)enemy_spawn_wait_time;
+        enemy_timer = enemy_spawn_wait_time;
         if (enemy_cursor >= SPELL_SLOT_COUNT) {
             enemy_cursor -= SPELL_SLOT_COUNT;
         }
@@ -312,7 +312,7 @@ void update_enemy_projectiles(void)
                 scratch = 0;
             }
         }
-        if ((unsigned)scratch > SPELL_SLOT_MAX) {
+        if (scratch > SPELL_SLOT_MAX) {
             scratch = SPELL_SLOT_MAX;
         }
         spawn_enemy_projectile(0xa0, 0x10, (unsigned)next_random_value() >> 7, scratch);
@@ -327,29 +327,29 @@ void move_enemy_projectiles(void)
 {
     collision_box_a_left[0] = racket_object->x;
     collision_box_a_top = racket_object->y;
-    get_sprite_collision_bounds(collision_box_a_left, (unsigned char *)racket_object->sprite_pointer);
+    get_sprite_collision_bounds(collision_box_a_left, racket_object->sprite_pointer);
     collision_box_b_left[0] = racket_object->previous_x_snapshot;
     b_box_top = racket_object->y;
-    get_sprite_collision_bounds(collision_box_b_left, (unsigned char *)(game_art_base + 0x7536));
+    get_sprite_collision_bounds(collision_box_b_left, game_art_base + 0x7536);
     moving_target_cursor = moving_target_records;
     for (moving_target_number = 0; moving_target_number < moving_target_count; ++moving_target_number) {
         moving_target_cursor->x += moving_target_cursor->velocity_x;
         moving_target_cursor->y += moving_target_cursor->velocity_y;
         if (--moving_target_cursor->flight_phase <= 0) {
             moving_target_cursor->flight_phase = (unsigned)next_random_value() >> 7;
-            if ((signed char)frames & 0x20) {
+            if (frames & 0x20) {
                 moving_target_cursor->velocity_x = -moving_target_cursor->velocity_x;
-            } else if ((signed char)frames & 8) {
+            } else if (frames & 8) {
                 moving_target_cursor->velocity_y = -moving_target_cursor->velocity_y;
             }
             if (bonus_index) {
                 spawn_falling_spell(SPELL_ID_CAPTURE_BALL, 0, moving_target_cursor->x, moving_target_cursor->y);
             }
         }
-        moving_target_cursor->sprite_info = (int)(enemy_picture + next_packed_table_value(&moving_target_cursor->animation_ticks, &moving_target_cursor->animation_sequence));
+        moving_target_cursor->sprite_info = enemy_picture + next_packed_table_value(&moving_target_cursor->animation_ticks, &moving_target_cursor->animation_sequence);
         sprite_rect_c_left[0] = moving_target_cursor->x;
         collision_box_c_top = moving_target_cursor->y;
-        get_sprite_bounds(sprite_rect_c_left, (void *)moving_target_cursor->sprite_info);
+        get_sprite_bounds(sprite_rect_c_left, moving_target_cursor->sprite_info);
         if (!(moving_target_cursor->flags & ENEMY_PROJECTILE_FLAG_02) || moving_target_cursor->hit_points > 0) {
             if (sprite_rect_c_left[0] <= 0x10) {
                 if (moving_target_cursor->velocity_x < 0) {
@@ -371,7 +371,7 @@ void move_enemy_projectiles(void)
             } else {
                 scratch = 0xc8;
             }
-            if ((unsigned)collision_rect_c_bottom >= scratch) {
+            if (collision_rect_c_bottom >= scratch) {
                 if (moving_target_cursor->velocity_y > 0) {
                     moving_target_cursor->velocity_y = -moving_target_cursor->velocity_y;
                 }
@@ -391,7 +391,7 @@ check_racket_shield_collision:;
             }
         }
 remove_hit_projectile:;
-        spawn_animated_sprite((sprite_rect_c_left[0] + collision_box_c_right) >> 1, ((collision_box_c_top + collision_rect_c_bottom) + 0xa) >> 1, moving_target_cursor->velocity_x, moving_target_cursor->velocity_y, (int)enemy_picture, (int)collision_animation_frames, 1);
+        spawn_animated_sprite((sprite_rect_c_left[0] + collision_box_c_right) >> 1, ((collision_box_c_top + collision_rect_c_bottom) + 0xa) >> 1, moving_target_cursor->velocity_x, moving_target_cursor->velocity_y, (int)enemy_picture, collision_animation_frames, 1);
         remove_enemy_projectile();
         continue;
 draw_surviving_projectile:;
@@ -446,7 +446,7 @@ void spawn_enemy_projectile(int start_x, int start_y, int flight_phase, int anim
     moving_target_cursor->animation_ticks = 0;
     moving_target_cursor->animation_sequence = bonus_animations_by_type[animation_index];
     moving_target_cursor->animation_sequence--;
-    moving_target_cursor->sprite_info = (int)(enemy_picture + 2);
+    moving_target_cursor->sprite_info = enemy_picture + 2;
     moving_target_cursor->hit_points = (int)level_number / 20 + 2;
     moving_target_cursor->flags &= ENEMY_PROJECTILE_CLEAR_FLAG_02;
     if (animation_index != PROJECTILE_ANIMATION_WITH_CAPTURE) moving_target_cursor->flags &= ENEMY_PROJECTILE_CLEAR_CAPTURE;

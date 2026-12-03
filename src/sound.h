@@ -6,7 +6,7 @@
 
 /* Level sound-table entries are four dwords; submit_audio_request uses one-based indices. */
 struct AudioRequest {
-    int source_address;
+    unsigned char *source_address;
     int byte_count;
     int sample_rate;
     int playback_mode;

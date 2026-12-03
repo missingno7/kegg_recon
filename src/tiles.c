@@ -4,7 +4,7 @@
 #include "game.h"
 unsigned char sprite_removal_index[8];
 int enemy_timer;
-int palette_base;
+unsigned char *palette_base;
 unsigned char *tile_art_base;
 extern struct DisplayModeInfo vga_state;
 int spell_count;
@@ -15,7 +15,7 @@ int moving_target_count;
 void save_bios(void);
 extern int tileid;
 extern int background_tile_offsets[];
-extern void draw_bob_sprite_entry(unsigned char *, int, int);
+extern void draw_bob_sprite_entry(void *bob, int x, int y);
 extern struct BobFrameMetrics *sprite_metadata;
 extern short x_delta;
 extern short y_offset;
@@ -27,18 +27,18 @@ extern int tick;
 extern int sprite_base;
 extern struct SpriteDrawCommand *image_buffer_cursor;
 void read_sprite_frame_bounds(void);
-void get_sprite_bounds(struct IntRect *rect, struct BobFrameMetrics *info);
-void get_sprite_collision_bounds(struct IntRect *rect, struct BobFrameMetrics *info);
+void get_sprite_bounds(struct IntRect *rect, void *info);
+void get_sprite_collision_bounds(struct IntRect *rect, void *info);
 void init_tracks(void);
 void advance_tracks(void);
 void queue_draws(void);
 extern unsigned char difficulty_tier_index;
 int player_shot_index;
-int falling_spell_cursor;
+struct FallingSpell *falling_spell_cursor;
 int current_ball_count;
 int game_ball_slot;
 int enemy_spawn_wait_time;
-int current_ball_pointer;
+struct GameBall *current_ball_pointer;
 int motion_dir;
 int spell_cursor;
 
@@ -60,7 +60,7 @@ extern int attack_cooldown;
 extern int attack_delay;
 extern int enemy_attack_timer;
 struct PlayerShot *player_shot_cursor;
-int player_key_flag_storage;
+struct PlayerInputFlags player_key_flag_storage;
 struct EnemyProjectile *moving_target_cursor;
 int enemy_cursor;
 
@@ -81,14 +81,14 @@ void draw_background_tiles(void)
         tile_x = 0;
         while (tile_x < vga_state.screen_width) {
             tile_descriptor = (struct BobFrameMetrics *)(tile_art_base + background_tile_offsets[2 * tileid]);
-            draw_bob_sprite_entry((unsigned char *)tile_descriptor, tile_x, tile_y);
+            draw_bob_sprite_entry(tile_descriptor, tile_x, tile_y);
             tile_x += tile_descriptor->width;
         }
         tile_y += tile_descriptor->height;
     }
 }
 
-void get_sprite_bounds(struct IntRect *bounds, struct BobFrameMetrics *frame_info)
+void get_sprite_bounds(struct IntRect *bounds, void *frame_info)
 {
     sprite_metadata = frame_info;
     read_sprite_frame_bounds();
@@ -98,7 +98,7 @@ void get_sprite_bounds(struct IntRect *bounds, struct BobFrameMetrics *frame_inf
     bounds->bottom = bounds->top + height - 2;
 }
 
-void get_sprite_collision_bounds(struct IntRect *bounds, struct BobFrameMetrics *frame_info)
+void get_sprite_collision_bounds(struct IntRect *bounds, void *frame_info)
 {
     sprite_metadata = frame_info;
     read_sprite_frame_bounds();

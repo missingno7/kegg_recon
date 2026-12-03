@@ -73,7 +73,7 @@ struct PlayerShot {
     int x;
     int y;
     int vertical_speed;
-    int sprite_offset;
+    unsigned char *sprite_offset;
     unsigned flags;
 };
 
@@ -86,7 +86,7 @@ struct EnemyProjectile {
     int y;
     int velocity_x;
     int velocity_y;
-    int sprite_info;
+    unsigned char *sprite_info;
     int flight_phase;
     int animation_ticks;
     struct SpriteFrame *animation_sequence;
@@ -95,7 +95,7 @@ struct EnemyProjectile {
     unsigned char tail[3];
 };
 
-struct AuxiliaryProjectile { int target_type, x, y, velocity_x, velocity_y; unsigned char *sprite_data; void *frame_info; unsigned char *frame_offset; int damage; };
+struct AuxiliaryProjectile { int target_type, x, y, velocity_x, velocity_y; unsigned char *sprite_data; int frame_info; struct SpriteFrame *frame_offset; int damage; };
 
 struct EnemyStageTuning { int enemy_health_max, enemy_pattern, enemy_attack_interval, attack_delay; };
 

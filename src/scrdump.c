@@ -1,3 +1,4 @@
+#include "hw.h"
 #include "vga.h"
 int collision_box_a_top;
 int sprite_rect_a_right;
@@ -82,9 +83,9 @@ void save_bios(void);
 void restore_bios(void);
 void save_vga_state(void);
 extern unsigned char read_vga_pixel_entry(int, int);
-extern int write_file_buffer(char *, void *, unsigned int);
-extern void *alloc_heap_block(int);
-extern void free_heap_block(void *);
+extern int write_file_buffer(char *file_path, void *source_buffer, unsigned int byte_count);
+extern void *alloc_heap_block(int byte_count);
+extern void free_heap_block(void *memory_block);
 extern void write_be32(unsigned char *, int);
 extern void read_vga_palette(unsigned char *);
 int save_screen_image(char *filename);
@@ -97,8 +98,8 @@ extern unsigned char sndvec;
 extern unsigned char sound_system_irq_line;
 extern unsigned char sound_callback_interrupt_number;
 extern unsigned char sound_callback_irq_line;
-extern signed short scbctx;
-extern signed short sndirq;
+extern struct InterruptState scbctx;
+extern struct InterruptState sndirq;
 int collision_box_b_left;
 int b_box_top;
 
@@ -107,8 +108,8 @@ extern int sound_callback_allocation_size;
 extern void stop_audio_stream(void);
 extern void stop_protracker_module(void);
 /* Preserve the interrupt state while the screenshot is written. */
-extern void restore(void *);
-extern void free_dpmi_memory(int);
+extern void restore(struct InterruptState *record);
+extern void free_dpmi_memory(unsigned int memory_selector);
 extern void save_irq(void *, void(*)(void));
 extern void release_sound_callback(void);
 

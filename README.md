@@ -81,6 +81,7 @@ python tools/dosrun.py wcc386 -3s -d2 -s foo.c      # pinned tool, clean environ
 | `python tools/structure.py src/X.c --out DIR` | verified goto -> structured C rewriting (docs/compiler-notes.md control-flow rules) |
 | `python tools/status.py` | progress from manifest.json |
 | `python tools/reseal.py [--move OLD=NEW ...] [--fresh]` | supervisor: accept byte-neutral edits made in src/ (file moves, headers, comments): re-records source/header hashes, then `validate --image`; rolls back on failure |
+| `python tools/decls.py [--conflicts] [--name N]` | read-only: every file's declaration of each global; `--conflicts` lists names whose types differ between files (docs/types.md "Cross-file declarations") |
 | `python tools/bsscheck.py SRC.c` | seconds: a unit's `_BSS` publics at their original relative offsets (the unit check cannot see `_BSS` placement; only the image link can) |
 | `tools/le.py`, `omf.py`, `omfwrite.py`, `libscan.py`, `inventory.py`, `tumap.py`, `show.py`, `dosrun.py`, `dosbox.py` | readers/writers and runners |
 

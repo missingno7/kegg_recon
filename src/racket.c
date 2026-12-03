@@ -36,10 +36,10 @@ typedef struct { unsigned unused_0 : 1, unused_1 : 1, effect_blink : 1; } Player
 #define SPELL_HANDLER_EXTEND_RACKET 14
 #define SPELL_HANDLER_AREA_EFFECT 18
 #define SPELL_HANDLER_REVERSE_RACKET_EFFECT 22
-extern unsigned char *best_of_the_bests_text;
-extern unsigned char *immortality_cheat_phrase;
+extern char *best_of_the_bests_text;
+extern char *immortality_cheat_phrase;
 extern struct SpriteFrame bonus_sprite_animations[];
-extern int file_error_state;
+extern unsigned char *file_error_state;
 extern int work_value;
 extern int temp;
 extern struct FallingSpell *falling_spell_cursor;
@@ -51,10 +51,10 @@ extern int spell_cursor;
 extern int spell_count;
 extern struct FallingSpell falling_spells[];
 extern struct GameBall game_balls[];
-extern void *palette_base;
+extern unsigned char *palette_base;
 extern struct PlayerInputFlags *player_key_flags;
 extern struct Racket *racket_object;
-extern char life_lost_flag;
+extern unsigned char life_lost_flag;
 extern unsigned char arcade;
 extern short mouse_y_mean_recent;
 extern short mouse_x_average_recent;
@@ -83,39 +83,39 @@ extern void adjust_game_ball_velocity(void);
 extern void update_racket_movement_bounds(void);
 extern void resize_racket(void);
 extern int get_racket_sprite_height(void);
-extern void load_next_file(int);
-extern void load_picture_keep(int);
+extern int load_next_file(char *file_path);
+extern int load_picture_keep(char *filename);
 extern void stop_audio_stream(void);
 extern void spawn_player_shot(unsigned char, int, int, int);
 extern void update_player_shots(void);
 extern void set_mouse_horizontal_bounds(int, int);
 extern void set_mouse_vertical_bounds(int, int);
-extern int file_buf_ptr;
+extern unsigned char *file_buf_ptr;
 extern int previous_level_art_base;
-extern int audio_request_entries;
-extern int level_art_load_base;
+extern struct AudioRequest *audio_request_entries;
+extern unsigned char *level_art_load_base;
 extern int level_art_base;
 extern int n_read;
-extern int vga_buffer_base;
+extern unsigned char *vga_buffer_base;
 extern int brick_art_start;
-extern int enemy_picture;
-extern int monster_art;
-extern int sprite_memory_base;
-extern int game_sprite_base;
+extern unsigned char *enemy_picture;
+extern unsigned char *monster_art;
+extern unsigned char *sprite_memory_base;
+extern unsigned char *game_sprite_base;
 extern int player_shot_total;
 extern short sound_blaster_detected;
 extern unsigned short mouse_btn_old;
 extern unsigned short mouse_btn;
 extern struct AudioRequest level_audio_requests[];
-extern int main_palette_fn;
-extern int brick_sprite_fn;
-extern int spell_sprite_fn;
-extern int foe_sprite_fn;
-extern int racket_sprite_filename;
-extern int digit_sprite_filename;
-extern int monster_sprite_filename;
-extern int monster_anim_fname;
-extern int main_screen_data_filename;
+extern char *main_palette_fn;
+extern char *brick_sprite_fn;
+extern char *spell_sprite_fn;
+extern char *foe_sprite_fn;
+extern char *racket_sprite_filename;
+extern char *digit_sprite_filename;
+extern char *monster_sprite_filename;
+extern char *monster_anim_fname;
+extern char *main_screen_data_filename;
 extern int (*current_spell_effect_handler)(void);
 extern int (*spell_effect_handlers[])(void);
 extern int moving_target_number;
@@ -123,16 +123,16 @@ extern int moving_target_count;
 extern struct EnemyProjectile *moving_target_cursor;
 extern struct EnemyProjectile moving_target_records[];
 extern void get_sprite_collision_bounds(int *, int);
-extern int next_packed_table_value(int *, int *);
+extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
 extern void get_sprite_bounds(int *, int);
 extern int rectangles_intersect(int *, int *);
 extern void tick_racket_capture(void);
-extern void spawn_falling_spell(int, int, int, int);
-extern void spawn_animated_sprite(int, int, int, int, int, int, int);
-extern int next_random_value();
+extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
+extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+extern int next_random_value(void);
 extern void spawn_enemy_projectile(int, int, int, int);
 extern void move_enemy_projectiles(void);
-extern int file_mark;
+extern unsigned char *file_mark;
 extern int collision_box_a_left;
 extern int collision_box_a_top;
 extern int collision_box_b_left;
@@ -147,9 +147,9 @@ extern int remaining_brick_count;
 extern int enemy_timer;
 extern int enemy_spawn_wait_time;
 extern int enemy_cursor;
-extern int scratch;
-extern int ptrbuf;
-extern int bonus_animations_by_type[];
+extern unsigned scratch;
+extern struct SpriteFrame *ptrbuf;
+extern struct SpriteFrame *bonus_animations_by_type[];
 extern unsigned char spell_slots[];
 extern struct GameProgressState *score_state;
 
@@ -333,7 +333,7 @@ draw_racket_state:;
 void draw_racket_and_effects(void)
 {
     if (INPUT_FLAGS->spell_flags & SPELL_OVERLAY_ACTIVE) {
-        image_buffer_cursor->sprite_or_frame = (int)(game_art_base + 0x7536);
+        image_buffer_cursor->sprite_or_frame = game_art_base + 0x7536;
         image_buffer_cursor->x = (short)racket_object->previous_x_snapshot;
         image_buffer_cursor->y = (short)racket_object->y;
         image_buffer_cursor->flags = 0;
@@ -363,7 +363,7 @@ select_racket_frame:;
         }
     }
     if (!(INPUT_FLAGS->control_flags & CONTROL_BODY_HIDDEN)) {
-        image_buffer_cursor->sprite_or_frame = (int)(sprite_frame_offset_scratch + game_art_base);
+        image_buffer_cursor->sprite_or_frame = sprite_frame_offset_scratch + game_art_base;
         image_buffer_cursor->x = (short)racket_object->x;
         image_buffer_cursor->y = (short)racket_object->y;
         image_buffer_cursor->flags = 0;
@@ -371,7 +371,7 @@ select_racket_frame:;
         racket_object->sprite_pointer = (image_buffer_cursor - 1)->sprite_or_frame;
         if (INPUT_FLAGS->control_flags & CONTROL_GUARD_ANIMATION) {
             result = racket_guard_animation_frames[temp].image_offset;
-            image_buffer_cursor->sprite_or_frame = (int)(result + game_art_base);
+            image_buffer_cursor->sprite_or_frame = result + game_art_base;
             image_buffer_cursor->x = (short)racket_object->x;
             image_buffer_cursor->y = (short)racket_object->y;
             image_buffer_cursor->flags = 0;
@@ -379,7 +379,7 @@ select_racket_frame:;
         }
         if (INPUT_FLAGS->spell_flags & SPELL_SHIELD_ACTIVE) {
             result = racket_shield_flash_frames[((frames >> 2) & 1)].image_offset;
-            image_buffer_cursor->sprite_or_frame = (int)(spell_art_base + result);
+            image_buffer_cursor->sprite_or_frame = spell_art_base + result;
             image_buffer_cursor->x = (short)racket_object->x;
             image_buffer_cursor->y = (short)racket_object->y;
             image_buffer_cursor->flags = 0;
@@ -399,7 +399,7 @@ select_racket_frame:;
             } else {
                 result = spell_impact_animation_frames[racket_object->effect_frame_index].image_offset;
             }
-            image_buffer_cursor->sprite_or_frame = (int)(result + spell_art_base);
+            image_buffer_cursor->sprite_or_frame = result + spell_art_base;
             image_buffer_cursor->x = (unsigned short)((racket_object->x - (racket_object->sprite_height >> 1)) + 4);
             image_buffer_cursor->y = (short)racket_object->y;
             image_buffer_cursor->flags = 0;
@@ -408,7 +408,7 @@ select_racket_frame:;
     }
     if (INPUT_FLAGS->spell_flags & SPELL_EFFECT_ACTIVE) {
         result = racket_effect_frames_b[temp].image_offset;
-        image_buffer_cursor->sprite_or_frame = (int)(result + game_art_base);
+        image_buffer_cursor->sprite_or_frame = result + game_art_base;
         image_buffer_cursor->x = (short)racket_object->x;
         image_buffer_cursor->y = (short)racket_object->y;
         image_buffer_cursor->flags = 0;

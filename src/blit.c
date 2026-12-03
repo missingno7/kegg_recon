@@ -1,3 +1,4 @@
+#include "vga.h"
 /* This is the transform view of vga_state; its arrays overlay the page-address fields. */
 #include "gfx.h"
 struct VgaTransformView {
@@ -18,30 +19,30 @@ struct VgaTransformView {
     unsigned char reserved_0x5a[9];
     unsigned char tail;
 };
-extern struct VgaTransformView vga_state;
+extern struct DisplayModeInfo vga_state;
 
-extern void copy_chunky_scanline_to_vga(int, int, int);
+extern void copy_chunky_scanline_to_vga(unsigned char *, int, int);
 /* Assembly pixel-render entry used when the transform mode is not chunky. */
-extern void mov_mem(int, int, int);
+extern void mov_mem(unsigned char *, int, int);
 extern short page_idx;
 extern short drawpage;
-extern void write_vga_pixel_entry(int, int, int);
-extern void write_vga_palette(void *);
+extern void write_vga_pixel_entry(int x, int y, int color);
+extern void write_vga_palette(void *palette_bytes);
 
-void plot_transformed_pixel(int pixel_value, int transform_index)
+void plot_transformed_pixel(unsigned char *pixel_value, int transform_index)
 {
-    if (vga_state.render_mode == 1) {
+    if (vga_state.render_state == 1) {
         copy_chunky_scanline_to_vga(pixel_value,
-                (vga_state.transform_term_a[transform_index] +
-                 vga_state.transform_term_b[(unsigned)transform_index] +
-                 vga_state.transform_term_c[transform_index]) >> 2,
-                vga_state.draw_parameter);
+                (vga_state.plane_addresses_or_transform_a[transform_index] +
+                 vga_state.page_offsets_or_transform_b[(unsigned)transform_index] +
+                 vga_state.page_adjustments_or_transform_c[transform_index]) >> 2,
+                vga_state.buffer_size_or_draw_parameter);
     } else {
         mov_mem(pixel_value,
-                vga_state.transform_term_a[transform_index] +
-                vga_state.transform_term_b[(unsigned)transform_index] +
-                vga_state.transform_term_c[transform_index],
-                vga_state.draw_parameter);
+                vga_state.plane_addresses_or_transform_a[transform_index] +
+                vga_state.page_offsets_or_transform_b[(unsigned)transform_index] +
+                vga_state.page_adjustments_or_transform_c[transform_index],
+                vga_state.buffer_size_or_draw_parameter);
     }
 }
 

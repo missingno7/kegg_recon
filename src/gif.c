@@ -13,7 +13,7 @@ struct CompactBitmapHeader {
 #define GIF_DECODE_WORKSPACE_BYTES 0x6400
 #define ERROR_BAD_GAME_BITMAP 0x301
 #define ERROR_GIF_WORKSPACE_ALLOCATION 0x909
-extern char *audio_request_entries;
+extern struct AudioRequest *audio_request_entries;
 extern int audio_dma_memory;
 extern int audio_dma_buffer_bytes;
 extern int audio_buffer_offset;
@@ -26,15 +26,15 @@ extern int active_audio_rate;
 extern short sound_dma_transfer_count;
 extern int sound_dma_buffer_address;
 extern int random_in_range(int, int);
-extern void queue_audio(int, int, int, int);
+extern void queue_audio(unsigned char *source, int byte_count, int sample_rate, int playback_mode);
 extern void submit_audio_request(int);
 extern void transfer_audio_stream_block(void);
 extern void start_audio_stream_dma(void);
 extern void configure_sound_dma_input(void);
-extern void set_sound_blaster_sample_rate(int);
-extern void *alloc_heap_block(int);
-extern void free_heap_block(void *);
-extern int decode_gif_image(int, int, int, void *);
+extern void set_sound_blaster_sample_rate(int sample_rate);
+extern void *alloc_heap_block(int byte_count);
+extern void free_heap_block(void *memory_block);
+extern int decode_gif_image(int a, int b, int c, void *d);
 
 int decoded_bitmap_bytes;
 int decoded_image_bytes;

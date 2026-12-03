@@ -15,7 +15,7 @@ extern short sound_blaster_detected;
 extern unsigned char sound_blaster_irq;
 extern unsigned char sound_blaster_dma_channel;
 struct DpmiInterruptContext { short state; unsigned char saved_registers[20]; };
-extern struct DpmiInterruptContext scbctx;
+extern struct InterruptState scbctx;
 extern short sound_blaster_base_port;
 extern int load_protracker_module(int, int, int, int, int);
 extern void stop_protracker_module(void);
@@ -27,12 +27,12 @@ extern unsigned char sndvec;
 extern unsigned char sound_system_irq_line;
 extern unsigned char sound_callback_interrupt_number;
 extern unsigned char sound_callback_irq_line;
-extern short sndirq;
+extern struct InterruptState sndirq;
 extern int audio_dma_allocation_bytes;
 extern char *next_screenshot_filename;
 extern void stop_audio_stream(void);
-extern void restore(void *);
-extern void free_dpmi_memory(int);
+extern void restore(struct InterruptState *record);
+extern void free_dpmi_memory(unsigned int memory_selector);
 extern void save_irq(void *, void(*)(void));
 extern int save_screen_image(char *);
 void prepare_sound_callback(void);
@@ -43,7 +43,7 @@ extern int sound_callback_physical_start;
 extern int sound_callback_mapping_state;
 extern struct SoundBlasterIrqStub *sound_callback_mapped_address;
 extern unsigned dpmi_err;
-extern int install(void *);
+extern int install(struct InterruptState *record);
 
 int sound_callback_allocation_size = 0;
 
@@ -51,7 +51,7 @@ short initialize_sound_device(int device_mode, short sample_rate)
 {
     int unused_8;
     if (sound_blaster_detected == -1) {
-        if (scbctx.state == -1)
+        if (scbctx.status == -1)
             release_sound_callback();
         atexit(stop_protracker_module);
         return load_protracker_module(device_mode, sample_rate, sound_blaster_base_port, sound_blaster_irq, sound_blaster_dma_channel);
@@ -61,7 +61,7 @@ short initialize_sound_device(int device_mode, short sample_rate)
 
 void restore_sound_device(void)
 {
-    if (scbctx.state == -1)
+    if (scbctx.status == -1)
         stop_protracker_module();
 }
 
@@ -95,7 +95,7 @@ int configure_sound_callback(int allocation_bytes)
             return 0;
         }
     }
-    if (sound_blaster_detected != -1 || sndirq == -1) {
+    if (sound_blaster_detected != -1 || sndirq.status == -1) {
         return SOUND_ERROR_INTERRUPT_UNAVAILABLE;
     }
     sound_callback_hook_flags = allocation_bytes;

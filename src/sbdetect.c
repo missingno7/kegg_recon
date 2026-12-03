@@ -58,9 +58,9 @@ extern int write_sound_blaster_byte(void);
 extern int read_sound_blaster_byte(void);
 extern int acknowledge_sound_blaster_irq(void);
 /* Save and restore interrupt state during Sound Blaster tests. */
-extern void save_irq(unsigned char *, int);
-extern int install(unsigned char *);
-extern void restore(unsigned char *);
+extern void save_irq(struct InterruptState *record, void (*cleanup_handler)(void));
+extern int install(struct InterruptState *record);
+extern void restore(struct InterruptState *record);
 extern void __interrupt sound_test_irq_handler(void);
 extern unsigned int dpmi_selector_or_failure_marker;
 extern unsigned int sound_dma_buffer_address;
@@ -68,10 +68,10 @@ extern short sound_dma_transfer_count;
 extern unsigned char sound_dma_mode_bits;
 extern unsigned char sound_dma_channel;
 extern unsigned int allocate_dpmi_memory(int);
-extern void free_dpmi_memory(unsigned int);
+extern void free_dpmi_memory(unsigned int memory_selector);
 extern void mask_sound_dma_channel(void);
 extern void program_sound_dma_channel(void);
-extern void set_sound_blaster_sample_rate(unsigned int);
+extern void set_sound_blaster_sample_rate(int sample_rate);
 extern void copy_ds_to_es(void);
 extern void send_pic_end_of_interrupt(void);
 extern unsigned int picvec;
@@ -201,9 +201,9 @@ int detect_sound_blaster_irq(void) {
         if (sound_blaster_irq >= 8)
             interrupt_config.interrupt_number += (unsigned char)slave_pic_vector_base - 8 - (unsigned char)picvec;
         interrupt_config.hook_flags = 4;
-        save_irq((unsigned char *)&interrupt_config, 0);
+        save_irq(&interrupt_config, 0);
         interrupt_config.handler_address = (unsigned int)sound_test_irq_handler;
-        install((unsigned char *)&interrupt_config);
+        install(&interrupt_config);
         acknowledge_sound_blaster_irq();
         sound_blaster_command_byte = SB_DSP_CMD_TEST_IRQ;
         write_sound_blaster_byte();
@@ -226,7 +226,7 @@ int detect_sound_blaster_irq(void) {
         }
         if (sound_irq_test_flag == -1)
             sound_blaster_irq = SOUND_CANDIDATE_END;
-        restore((unsigned char *)&interrupt_config);
+        restore(&interrupt_config);
     } while (irq_candidates.irq_lines[candidate_index] != SOUND_CANDIDATE_END && sound_irq_test_flag == -1);
     return sound_irq_test_flag;
 }
@@ -274,9 +274,9 @@ int detect_sound_blaster_dma(void) {
     if (sound_blaster_irq >= 8)
         dma_config.interrupt_number += (unsigned char)slave_pic_vector_base - 8 - (unsigned char)picvec;
     dma_config.hook_flags = 4;
-    save_irq((unsigned char *)&dma_config, 0);
+    save_irq(&dma_config, 0);
     dma_config.handler_address = (unsigned int)sound_test_irq_handler;
-    install((unsigned char *)&dma_config);
+    install(&dma_config);
     sound_dma_channel = sound_blaster_dma_channel;
     mask_sound_dma_channel();
     sound_dma_buffer_address = test_buffer;
@@ -297,7 +297,7 @@ int detect_sound_blaster_dma(void) {
         }
     }
     mask_sound_dma_channel();
-    restore((unsigned char *)&dma_config);
+    restore(&dma_config);
     } while (dma_candidates.dma_channels[candidate_index] != SOUND_CANDIDATE_END && sound_dma_test_result == -1);
     free_dpmi_memory(allocation_bytes);
     allocation_bytes = 0;

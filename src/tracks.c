@@ -10,8 +10,8 @@ extern int tick;
 extern int sprite_base;
 extern struct SpriteDrawCommand *image_buffer_cursor;
 void read_sprite_frame_bounds(void);
-void get_sprite_bounds(struct IntRect *rect, struct BobFrameMetrics *info);
-void get_sprite_collision_bounds(struct IntRect *rect, struct BobFrameMetrics *info);
+void get_sprite_bounds(struct IntRect *rect, void *info);
+void get_sprite_collision_bounds(struct IntRect *rect, void *info);
 void init_tracks(void);
 void advance_tracks(void);
 void queue_draws(void);
@@ -25,14 +25,14 @@ extern short stored_page_2_index;
 extern short page_3;
 extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
-extern unsigned char sprite_commands[];
-extern void set_image_pages(unsigned char *, int, short, unsigned char *, unsigned char *);
+extern struct SpriteDrawCommand sprite_commands[];
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
 extern short hook_flags_word;
 extern short space_pressed;
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
 /* These globals save the draw cursor and count work during transition frames. */
-extern int save_cur;
+extern struct SpriteDrawCommand *save_cur;
 extern short retrace_tick_count;
 extern short ticklim;
 extern unsigned char current_scan_code;
@@ -41,7 +41,7 @@ extern unsigned char keyboard_scan_byte;
 extern unsigned char current_ascii;
 extern void handle_s_key(void);
 /* Legacy frame hook called once before each transition draw. */
-extern void wait_for_tick(unsigned char);
+extern void wait_for_tick(short ticks);
 extern void redraw_image_region(int, int);
 extern void show_page(void);
 
@@ -78,7 +78,7 @@ void queue_draws(void)
     struct TransitionSpritePath *path = (struct TransitionSpritePath *)transition_track_data;
     int path_index = 0;
     for (; path_index < (path_count >> 1); path_index++) {
-        image_buffer_cursor->sprite_or_frame = (unsigned)(path->sprite_offset + sprite_base);
+        image_buffer_cursor->sprite_or_frame = path->sprite_offset + sprite_base;
         image_buffer_cursor->x = path->x_current >> 4;
         image_buffer_cursor->y = path->y_current >> 4;
         image_buffer_cursor->flags = 0;
@@ -103,9 +103,9 @@ void await_input(int frame_limit)
     do {
         wait_for_tick(3);
         retrace_tick_count = 0;
-        save_cur = (int)image_buffer_cursor;
+        save_cur = image_buffer_cursor;
         do {
-            image_buffer_cursor = (struct SpriteDrawCommand *)save_cur;
+            image_buffer_cursor = save_cur;
             handle_s_key();
             advance_tracks();
             queue_draws();

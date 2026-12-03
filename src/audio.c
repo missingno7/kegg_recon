@@ -1,3 +1,4 @@
+#include "hw.h"
 /* Module-player bookkeeping. */
 #include "sound.h"
 int module_player_state_hk;
@@ -47,16 +48,16 @@ struct AudioStreamState {
 extern short sound_blaster_detected;
 /* Reserved module-player bookkeeping. */
 int module_player_state_a5;
-char *audio_request_entries;
+struct AudioRequest *audio_request_entries;
 int module_player_state_b5;
 int module_player_state_c5;
 
-extern struct SavedInterruptState sndirq;
-extern void fatal_exit(unsigned, unsigned);
+extern struct InterruptState sndirq;
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern int configure_sound_dma(int);
 extern void initialize_audio_stream(void);
 extern void stop_audio_stream(void);
-void queue_audio(int source, int byte_count, int sample_rate, int playback_mode);
+void queue_audio(unsigned char *source, int byte_count, int sample_rate, int playback_mode);
 extern int audio_dma_buffer_bytes;
 extern short sound_dma_transfer_count;
 extern int sound_dma_buffer_address;
@@ -65,10 +66,10 @@ extern void submit_audio_request(int);
 extern void transfer_audio_stream_block(void);
 extern void start_audio_stream_dma(void);
 extern void configure_sound_dma_input(void);
-extern void set_sound_blaster_sample_rate(int);
-extern void *alloc_heap_block(int);
-extern void free_heap_block(void *);
-extern int decode_gif_image();
+extern void set_sound_blaster_sample_rate(int sample_rate);
+extern void *alloc_heap_block(int byte_count);
+extern void free_heap_block(void *memory_block);
+extern int decode_gif_image(int a, int b, int c, void *d);
 extern short sound_dma_block_length;
 extern void stop_sound_blaster_dma(void);
 extern void mask_active_sound_dma_channel(void);
@@ -97,11 +98,11 @@ int audio_dma_state = 0;
 int audio_dma_gap_bytes = 0;
 int audio_transfer_mode = -1;
 
-void queue_audio(int source, int byte_count, int sample_rate, int playback_mode)
+void queue_audio(unsigned char *source, int byte_count, int sample_rate, int playback_mode)
 {
     int sound_status;
     if (sound_blaster_detected == -1) {
-        if (sndirq.state != -1) {
+        if (sndirq.status != -1) {
             sound_status = configure_sound_dma(SOUND_HOOK_DOS_INTERRUPT_VECTOR);
             if (sound_status != 0)
                 fatal_exit(sound_status, 0);
@@ -126,10 +127,10 @@ void queue_audio(int source, int byte_count, int sample_rate, int playback_mode)
 
 void submit_audio_request(int index)
 {
-    queue_audio(((struct AudioRequest *)(audio_request_entries + index * 16 - 16))->source_address,
-           ((struct AudioRequest *)(audio_request_entries + index * 16 - 16))->byte_count,
-           ((struct AudioRequest *)(audio_request_entries + index * 16 - 16))->sample_rate,
-           ((struct AudioRequest *)(audio_request_entries + index * 16 - 16))->playback_mode);
+    queue_audio((audio_request_entries + index - 1)->source_address,
+           (audio_request_entries + index - 1)->byte_count,
+           (audio_request_entries + index - 1)->sample_rate,
+           (audio_request_entries + index - 1)->playback_mode);
 }
 
 void play_audio_request_at(int request_x, int request_y)

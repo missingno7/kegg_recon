@@ -3,10 +3,10 @@
 #include <stdlib.h>
 #include <i86.h>
 #include <string.h>
-extern unsigned int largest_dpmi_free_block_bytes;
+extern int largest_dpmi_free_block_bytes;
 extern int dos_memory_error;
-extern unsigned int largest_dos_free_block_bytes;
-extern unsigned int dpmi_err;
+extern int largest_dos_free_block_bytes;
+extern unsigned dpmi_err;
 extern void *heap_block;
 extern unsigned int dpmi_dos_segment;
 extern unsigned int dpmi_selector_or_failure_marker;
@@ -18,11 +18,11 @@ void seed_random_generator(int a, int b);
 int next_random_value(void);
 int random_in_range(int minimum, int maximum);
 void *alloc_heap_block(int byte_count);
-void free_heap_block(void *p);
-unsigned int query_largest_dpmi_free_block(void);
+void free_heap_block(void *memory_block);
+int query_largest_dpmi_free_block(void);
 unsigned int allocate_dpmi_memory(int byte_count);
-void free_dpmi_memory(unsigned int memory_handle);
-unsigned int query_largest_dos_free_block(void);
+void free_dpmi_memory(unsigned int memory_selector);
+int query_largest_dos_free_block(void);
 
 int random_seed_low = 0x5daf753b;
 int random_seed_high = -1001132175;

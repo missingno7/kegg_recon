@@ -30,20 +30,20 @@ extern unsigned char back_page_queue[];
 extern struct SpriteDrawCommand sprite_commands[];
 extern struct DisplayModeInfo vga_state;
 extern unsigned char keyboard_scan_byte;
-extern void fatal_exit(unsigned, unsigned);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void handle_s_key(void);
-extern void refresh_video_pages(int);
+extern void refresh_video_pages(unsigned char *palette_bytes);
 extern void set_page(void);
 /* Address-named timing/phase helper; observed callers here pass 0 or 1. */
-extern void wait_for_tick(unsigned char);
+extern void wait_for_tick(short ticks);
 struct FontGlyphMetricOffset {
     int bitmap_offset;
     int reserved;
 };
 extern void configure_text_renderer(struct FontGlyphMetricOffset *, unsigned char *, char, int, int);
 extern void set_text_clip_rect(int, int, int, int);
-extern void set_image_pages(int, int, short, int, int);
-extern int stop_audio_stream();
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
+extern void stop_audio_stream(void);
 extern short image_buffer_error_code;
 extern void redraw_image_region(int, int);
 extern void show_page(void);
@@ -55,24 +55,24 @@ extern unsigned char level_number;
 extern void copy_screen_span_entry(int, int, int, int, int);
 extern int brick_art_start;
 extern unsigned char *monster_art;
-extern unsigned int high_score_values;
+extern unsigned high_score_values;
 extern void update_mouse(void);
 extern short page_idx;
-extern int fill_sprite_data;
+extern unsigned char *fill_sprite_data;
 extern struct TransitionTrack *transition_track_data;
 void prepare_game_asset_read(void);
 void await_input(int);
-extern int tile_art_base;
+extern unsigned char *tile_art_base;
 extern unsigned char *level_data_cursor;
 extern short page3;
 extern int tileid;
-void clear_draw_page(int);
+void clear_draw_page(short page);
 void draw_background_tiles(void);
 extern unsigned char bonus_index;
 extern int enemy_spawn_wait_time;
 extern int remaining_brick_count;
 extern struct BrickCell *cell_cursor;
-extern unsigned int current_brick_code;
+extern unsigned current_brick_code;
 extern int portal_start_x;
 extern int portal_y_source;
 extern int portal_exit_xpos;
@@ -94,9 +94,9 @@ void queue_draws(void);
 extern int sprite_base;
 extern struct TransitionTrack level_palette_transition_tracks[];
 extern int path_count;
-extern int palette_base;
+extern unsigned char *palette_base;
 void init_tracks(void);
-void write_vga_palette(int);
+void write_vga_palette(void *palette_bytes);
 extern struct TransitionTrack level_number_transition_tracks_a[];
 extern int level_prompt_fallback_tracks;
 void write_level_number_glyphs(void);
@@ -107,11 +107,11 @@ extern struct FontGlyphMetricOffset monster_font_glyph_metrics[];
 void draw_zero_padded_number(int, int, int, int, int);
 extern int next_extra_life_score;
 void submit_audio_request(int);
-extern unsigned char frames;
+extern int frames;
 extern struct SpriteFrame brick_sprite_offsets_remaining[];
 void copy_tile_to_page(int, int);
-void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *frame_sequence, int animation_flags);
-void spawn_falling_spell(unsigned char, unsigned char, int, int);
+void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 void draw_level_tile_on_pages(int column, int cell_index, int tile_id);
 void reset_level(void);
 void load_and_draw_level(void);
@@ -212,7 +212,7 @@ int wait_level(void)
     init_stage_palette();
     hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
     space_pressed = 0;
-    set_image_pages((int)sprite_commands, 0x100, 4, (int)front_page_bufs, (int)back_page_queue);
+    set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
     while (1) {
         update_mouse();
         advance_tracks();
@@ -238,7 +238,7 @@ int wait_level(void)
     redraw_image_region(0, 0);
     copy_screen_span_entry(page2, 0, src_page, 0, vga_state.buffer_size_or_draw_parameter);
     copy_screen_span_entry(page2, 0, dst_page, 0, vga_state.buffer_size_or_draw_parameter);
-    set_image_pages((int)sprite_commands, 0x100, 4, (int)front_page_bufs, (int)back_page_queue);
+    set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
     return level_wait_result;
 }
 
@@ -416,7 +416,7 @@ void copy_tile_to_page(int pixel_x, int pixel_y)
     copy_clipped_screen_rectangle(page3, pixel_x, pixel_y, pixel_x + 15, pixel_y + 7, drawpage, pixel_x, pixel_y);
 }
 
-void refresh_video_pages(int palette_address)
+void refresh_video_pages(unsigned char *palette_address)
 {
     short value;
     if (page_idx != src_page)

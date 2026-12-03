@@ -359,6 +359,28 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 |---:|---|---|---|
 | 0x0 | `unsigned : 2 bits` | `f` | two-bit player-shot kind value |
 
+## Cross-file declarations of globals
+
+`python tools/decls.py --conflicts` lists globals whose declarations differ between files. The type pass (worker
+tp, build/workers/tp/PLAN.md, gate PASS) retyped data-flow clusters together - globals with the parameters,
+returns, locals and fields their values flow through - which took the count from 196 to 70 and the casts from 446
+to 307 without adding a cast anywhere. Rules it established (PROVEN by unit checks / bsscheck):
+- A definer's _BSS size class and array-ness are fixed by the layout (`int codeok` in sprbound.c cannot become
+  `unsigned char`); same-size swaps (int <-> pointer <-> 4-byte struct, equal-size arrays) are free.
+- _DATA blobs may be re-expressed only with identical bytes; a blob that is not a whole number of records, or a
+  record spread over several definitions, keeps its definer type and all users share one view type.
+- Additive arithmetic fixes int vs pointer per file (docs/compiler-notes.md), so some splits are historical.
+
+Kept on purpose (historical, PROVEN by code generation): `spell_art_base` (int in ball.c/spells.c, byte pointer in
+racket.c/shots.c), `sprite_frame_pointer` (int in anim.c), `frames_intersect_inset` (short in text.c, int in its
+callers), K&R `next_random_value()` in enemshot.c (called with two arguments), the 3-argument `sys_report` view in
+main.c, `codeok` (int definer, byte users). Layout-pinned blobs with one user view: `ptrbuf`,
+`sprite_removal_index`, `sprite_frame_offset_scratch`, `level_audio_requests`, the score table split over game.c
+definitions, the 22-byte interrupt record heads (`key_irq`, `sndirq`, `scbctx`, `tmr_rec`; users view
+`struct InterruptState`), the keypad bound scalars. Frozen timer.c/picture.c keep their own declarations.
+Still open: the IntRect overlay globals (`collision_box_*`), the level-data blobs in anim.c/game.c, the sound IRQ
+scalars, moving array-bound #defines into headers.
+
 ## Deliberately separate same-size records
 
 `IntRect` and `AudioRequest` are both 16 bytes but describe unrelated data. `GameBall` and `FallingSpell`, `ScreenshotSignature` and `TimedLevelChange`, and the 8-byte glyph/frame/value records also remain distinct concepts. Equal size alone is not evidence for a shared type.

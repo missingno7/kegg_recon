@@ -32,16 +32,16 @@ typedef struct {
     short reserved1;
 } RectOffset;
 
-extern void draw_bob_sprite_entry(void *, int, int);
+extern void draw_bob_sprite_entry(void *bob, int x, int y);
 extern char *strcpy(char *, const char *);
 extern char *ltoa(int, char *, int);
 extern int strlen(const char *);
 
 /* Control bytes move the text cursor; mode 1 uses each glyph's stored width and line metrics. */
-int draw_text(int x, int y, int text_address)
+char *draw_text(int x, int y, char *text_address)
 {
     unsigned char character;
-    int lookahead_address;
+    char *lookahead_address;
     int candidate_x;
     int scan_character;
     GlyphMetrics *glyph;
@@ -57,7 +57,7 @@ int draw_text(int x, int y, int text_address)
         text_render_state.cursor_y -= default_metrics->edge_y;
     }
     do {
-        character = *(unsigned char *)(text_address++);
+        character = *text_address++;
         switch (character) {
         case TEXT_TAB:
             if (text_render_state.font_mode == FONT_MODE_PROPORTIONAL) {
@@ -99,7 +99,7 @@ newline_control:;
                 /* Wrap the word onto the next line. */
                 goto newline_control;
             }
-            scan_character = *(unsigned char *)(lookahead_address++);
+            scan_character = (unsigned char)*lookahead_address++;
         }
         glyph = (GlyphMetrics *)(font_bitmap_data + font_glyph_metric_table[character].bitmap_offset);
         if (((glyph->edge_x + (text_render_state.cursor_x + glyph->advance)) - 1) <= text_render_state.clip_right) {
@@ -137,7 +137,7 @@ void draw_zero_padded_number(int x, int y, int value, int base, int width)
     for (zero_cursor = buffer; zero_count > 0; zero_count--) {
         *zero_cursor++ = '0';
     }
-    draw_text(x, y, (int)buffer);
+    draw_text(x, y, buffer);
 }
 
 void configure_text_renderer(struct FontGlyphMetricOffset *glyph_metric_offsets, unsigned char *bitmap_data,

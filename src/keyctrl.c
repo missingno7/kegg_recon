@@ -37,7 +37,7 @@ extern unsigned char level_number;
 extern unsigned char prior_key_ascii;
 extern unsigned char keyboard_scan_byte;
 extern unsigned char current_ascii;
-extern void spawn_falling_spell(unsigned char, unsigned char, int, int);
+extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 extern void update_racket_movement_bounds(void);
 
 void handle_keyboard_controls(void)

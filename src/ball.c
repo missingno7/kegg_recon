@@ -29,7 +29,7 @@ void *memmove(void *, const void *, size_t);
 #define BALL_CORNER_SINGLE_CONTACT 1
 
 
-struct GlyphRecord *menu_sprite_frame_table;
+struct SpriteFrame *menu_sprite_frame_table;
 int restart_code_entry_state;
 struct GameBall game_balls[MAX_GAME_BALLS];
 unsigned char start_decade;
@@ -47,8 +47,8 @@ extern int sprite_instance_count;
 extern int sprite_removal_index;
 extern int current_ball_count;
 extern int game_ball_slot;
-extern char *bolt_cursor;
-extern char *sprite_current;
+extern struct AuxiliaryProjectile *bolt_cursor;
+extern struct AnimatedSprite *sprite_current;
 extern struct BrickCell *cell_cursor;
 int prompt;
 int palette_entries;
@@ -81,7 +81,7 @@ void spawn_game_ball(int x, int y);
 extern struct SpriteFrame normal_ball_animation_frames[];
 extern struct SpriteFrame spell_ball_animation_frames[];
 extern struct SpriteFrame area_spell_ball_animation_frames[];
-int file_mark;
+unsigned char *file_mark;
 int code_index;
 int palette_cycle_offset;
 int palette_cycle_delay;
@@ -97,7 +97,7 @@ extern int frames;
 extern struct EnemyProjectile moving_target_records[];
 extern int brick_x_index;
 extern int brick_y_index;
-extern unsigned char ptrbuf[];
+extern struct SpriteFrame *ptrbuf;
 extern struct BrickCell brick_code_map[];
 extern unsigned current_brick_code;
 extern struct EnemyProjectile *moving_target_cursor;
@@ -107,10 +107,10 @@ extern int moving_target_count;
 extern struct PlayerInputFlags *player_key_flags;
 extern unsigned char *game_art_base;
 extern struct IntRect collision_box_b_left;
-int fill_sprite_data;
+unsigned char *fill_sprite_data;
 int spell_art_base;
 int tileid;
-int level_art_load_base;
+unsigned char *level_art_load_base;
 unsigned char arcade;
 unsigned char lives;
 
@@ -121,9 +121,9 @@ extern struct SpriteDrawCommand *image_buffer_cursor;
 extern short vertical_mouse_frame_2;
 extern short mouse_y_sample_1;
 extern short mouse_y_sample_0;
-extern void spawn_animated_sprite(int, int, int, int, int, int, int);
-extern void get_sprite_bounds(struct IntRect *, struct BobFrameMetrics *);
-extern void get_sprite_collision_bounds(struct IntRect *, struct BobFrameMetrics *);
+extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+extern void get_sprite_bounds(struct IntRect *, void *);
+extern void get_sprite_collision_bounds(struct IntRect *, void *);
 extern void adjust_game_ball_velocity(void);
 extern int resolve_ball_brick_collision(int, int);
 extern int rectangles_intersect(struct IntRect *, struct IntRect *);
@@ -135,14 +135,14 @@ extern void resize_racket(void);
 extern void play_audio_request_at(int, int);
 void *memcpy(void *, const void *, size_t);
 int brick_art_start;
-int level_data_cursor;
-int enemy_picture;
+unsigned char *level_data_cursor;
+unsigned char *enemy_picture;
 unsigned char life_lost_flag;
 /* Unreferenced 28-byte object at 0xdee8; its original purpose is not established. */
 unsigned char g_dee8_d0[28];
 struct Racket *racket_object;
 struct GameProgressState score_storage;
-int monster_art;
+unsigned char *monster_art;
 
 extern struct SpriteFrame racket_spell_animation_frames[];
 extern int portal_start_x;
@@ -160,19 +160,19 @@ void update_game_balls(void)
     unsigned char bounce_horizontal;
     unsigned char edge_index;
     unsigned char bounce_vertical;
-    struct BobFrameMetrics *ball_frame_metrics;
+    unsigned char *ball_frame_metrics;
     struct BallCollisionEdges collision_edges;
     collision_box_a_left.left = racket_object->x;
     collision_box_a_left.top = racket_object->y;
     get_sprite_bounds(&collision_box_a_left,
-                      (struct BobFrameMetrics *)racket_object->sprite_pointer);
+                      racket_object->sprite_pointer);
     collision_box_a_left.top += 3;
     collision_box_a_left.bottom = collision_box_a_left.top + 0xa;
     collision_box_a_left.left += 2;
     collision_box_a_left.right -= 2;
     sprite_rect_c_left.left = racket_object->previous_x_snapshot;
     get_sprite_bounds(&sprite_rect_c_left,
-                      (struct BobFrameMetrics *)(game_art_base + 0x7536));
+                      game_art_base + 0x7536);
     current_ball_pointer = game_balls;
     for (game_ball_slot = 0; game_ball_slot < current_ball_count; ++game_ball_slot) {
         temp = current_ball_pointer->behavior;
@@ -186,7 +186,7 @@ void update_game_balls(void)
         } else {
             result = normal_ball_animation_frames[temp].image_offset;
         }
-        ball_frame_metrics = (struct BobFrameMetrics *)(spell_art_base + result);
+        ball_frame_metrics = (unsigned char *)(spell_art_base + result);
         if (!(current_ball_pointer->flags & BALL_FLAG_ATTACHED)) {
             current_ball_pointer->x += current_ball_pointer->velocity_x;
             current_ball_pointer->y += current_ball_pointer->velocity_y;
@@ -239,7 +239,7 @@ reflect_ceiling_contact:;
 play_wall_impact_effect:;
         /* Play the wall impact sound and show its sprite. */
         submit_audio_request(0x24);
-        spawn_animated_sprite(temp, work_value, 0, 0, spell_art_base, (int)spell_impact_animation_frames, 1);
+        spawn_animated_sprite(temp, work_value, 0, 0, spell_art_base, spell_impact_animation_frames, 1);
 check_racket_collision:;
         /* Check racket contact only while the ball is low enough. */
         if (collision_box_b_left.top <= 0xbe) {
@@ -329,7 +329,7 @@ process_ball_target_collisions:;
                     collision_box_d_left.left = moving_target_cursor->x;
                     collision_box_d_left.top = moving_target_cursor->y;
                     get_sprite_collision_bounds(&collision_box_d_left,
-                                                (struct BobFrameMetrics *)moving_target_cursor->sprite_info);
+                                                moving_target_cursor->sprite_info);
                     if (rectangles_intersect(&collision_box_b_left, &collision_box_d_left)) {
                         moving_target_cursor->flags |= ENEMY_PROJECTILE_HIT;
                         moving_target_cursor->hit_points = 0;
@@ -441,7 +441,7 @@ queue_current_ball_draw:;
         if (current_ball_pointer->flags & BALL_FLAG_ATTACHED) {
             temp += racket_object->x;
         }
-        image_buffer_cursor->sprite_or_frame = (int)ball_frame_metrics;
+        image_buffer_cursor->sprite_or_frame = ball_frame_metrics;
         image_buffer_cursor->x = (short)temp;
         image_buffer_cursor->y = current_ball_pointer->y >> 4;
         image_buffer_cursor->flags = 0;
@@ -536,10 +536,10 @@ int resolve_ball_brick_collision(int ball_x, int ball_y)
                 draw_level_tile_on_pages(brick_column, brick_row, current_brick_code);
             }
             play_audio_request_at(0xc, 0x19);
-            *(struct SpriteFrame **)ptrbuf = racket_spell_animation_frames;
+            ptrbuf = racket_spell_animation_frames;
         } else {
             if (current_brick_code < 0x91 || current_brick_code > 0x100) goto return_no_brick_contact; /* Unsupported cells are treated as no contact. */
-            *(struct SpriteFrame **)ptrbuf = spell_impact_animation_frames;
+            ptrbuf = spell_impact_animation_frames;
             if (player_key_flags->spell_flags & PLAYER_SPELL_ALTERNATE_BALL) {
                 process_brick_hit(brick_column, brick_row, current_ball_pointer->velocity_x >> 3, current_ball_pointer->velocity_y >> 3);
             } else if (current_brick_code >= 0xf5 && current_brick_code <= 0xf7) {
@@ -553,12 +553,12 @@ int resolve_ball_brick_collision(int ball_x, int ball_y)
                     queue_timed_level_change(current_brick_code, brick_column + brick_row);
                     process_brick_hit(brick_column, brick_row, current_ball_pointer->velocity_x >> 3, current_ball_pointer->velocity_y >> 3);
                 }
-                *(struct SpriteFrame **)ptrbuf = racket_spell_animation_frames;
+                ptrbuf = racket_spell_animation_frames;
             } else {
                 play_audio_request_at(0x2a, 0x2d);
             }
         }
-        spawn_animated_sprite(ball_x, ball_y, 0, 0, spell_art_base, (int)*(struct SpriteFrame **)ptrbuf, 1);
+        spawn_animated_sprite(ball_x, ball_y, 0, 0, spell_art_base, ptrbuf, 1);
     } else {
     return_no_brick_contact:;
         /* Out-of-field, empty, and non-colliding cells converge on the no-contact result. */

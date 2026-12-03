@@ -54,8 +54,8 @@ struct DpmiDescriptorTail {
 };
 extern unsigned int dpmi_selector_or_failure_marker;
 extern unsigned int allocate_dpmi_memory(int);
-extern void free_dpmi_memory(unsigned int);
-extern int dpmi_err;
+extern void free_dpmi_memory(unsigned int memory_selector);
+extern unsigned dpmi_err;
 /* Assembly byte-copy helper, called with source, destination and byte count. */
 extern void mov_mem(int, int, int);
 
@@ -142,7 +142,7 @@ int detect_ems_manager(void) {
     return ems_manager_available = 0;
 }
 
-void save_irq(struct InterruptState *record, int cleanup_handler) {
+void save_irq(struct InterruptState *record, void (*cleanup_handler)(void)) {
     union REGS regs;
     struct SREGS sregs;
     memset(&sregs, 0, DOS_EXTENDED_REGISTERS_BYTES);
@@ -175,7 +175,7 @@ void save_irq(struct InterruptState *record, int cleanup_handler) {
         record->saved_pic_mask = inp(PIC_SLAVE_DATA_PORT);
     if (record->cleanup_registered != -1) {
         if (cleanup_handler)
-            atexit((void (*)(void))cleanup_handler);
+            atexit(cleanup_handler);
         record->cleanup_registered = -1;
     }
     record->state_saved = -1;

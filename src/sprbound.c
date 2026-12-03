@@ -3,7 +3,7 @@ struct TransitionTrack *transition_track_data;
 int sprite_base;
 struct BobFrameMetrics *sprite_metadata;
 short height;
-extern unsigned char *image_buffer_cursor;
+extern struct SpriteDrawCommand *image_buffer_cursor;
 int codeok;
 int path_count;
 int tick;

@@ -4,7 +4,7 @@
 #define SMOOTH_PASS_3_BY_3 0x08
 
 extern unsigned char read_vga_pixel_entry(int, int);
-extern void write_vga_pixel_entry(int, int, int);
+extern void write_vga_pixel_entry(int x, int y, int color);
 
 /* Each bit enables a sequential horizontal, vertical, cross, or 3-by-3 averaging pass. */
 void smooth_surface_region(int smoothing_flags, int left, int top, int right, int bottom)

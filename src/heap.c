@@ -11,8 +11,8 @@ void *heap_block;
 #define DPMI_FREE_MEMORY_INFO_BYTES 48
 extern int random_seed_low;
 extern int random_seed_high;
-extern unsigned int largest_dos_free_block_bytes;
-extern unsigned int dpmi_err;
+extern int largest_dos_free_block_bytes;
+extern unsigned dpmi_err;
 extern unsigned int dpmi_dos_segment;
 extern unsigned int dpmi_selector_or_failure_marker;
 extern unsigned int dpmi_segment_linear_base;
@@ -20,13 +20,13 @@ void seed_random_generator(int a, int b);
 int next_random_value(void);
 int random_in_range(int minimum, int maximum);
 void *alloc_heap_block(int byte_count);
-void free_heap_block(void *p);
-unsigned int query_largest_dpmi_free_block(void);
+void free_heap_block(void *memory_block);
+int query_largest_dpmi_free_block(void);
 unsigned int allocate_dpmi_memory(int byte_count);
-void free_dpmi_memory(unsigned int memory_handle);
-unsigned int query_largest_dos_free_block(void);
+void free_dpmi_memory(unsigned int memory_selector);
+int query_largest_dos_free_block(void);
 
-unsigned int largest_dpmi_free_block_bytes = 0;
+int largest_dpmi_free_block_bytes = 0;
 int dos_memory_error = 0;
 
 void *alloc_heap_block(int byte_count) {
@@ -45,7 +45,7 @@ void *alloc_heap_block(int byte_count) {
 
 void free_heap_block(void *memory_block) { free(memory_block); }
 
-unsigned int query_largest_dpmi_free_block(void) {
+int query_largest_dpmi_free_block(void) {
     union REGS regs;
     struct SREGS sregs;
     unsigned char dpmi_info[DPMI_FREE_MEMORY_INFO_BYTES];

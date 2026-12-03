@@ -1,3 +1,4 @@
+#include "gfx.h"
 unsigned char heightfield_unreferenced_bytes[8];
 int height_midpoint_value;
 float height_noise_scale;
@@ -6,13 +7,13 @@ float height_noise_scale;
 
 extern signed short drawpage;
 extern int random_in_range(int, int);
-extern void fill_clipped_vga_rectangle();
-extern void write_vga_pixel_entry();
+extern void fill_clipped_vga_rectangle(int page, int left, int top, int right, int bottom, int color);
+extern void write_vga_pixel_entry(int x, int y, int color);
 extern unsigned char read_vga_pixel_entry(short, short);
 /* Unused neighboring renderer-state imports retained from the original unit. */
 extern int font_glyph_metric_table;
-extern int font_bitmap_data;
-extern unsigned char text_render_state;
+extern unsigned char *font_bitmap_data;
+extern struct TextRenderState text_render_state;
 extern void subdivide_heightfield();
 void perturb_height_midpoint(short, short, short, short, short, short);
 
@@ -106,15 +107,15 @@ void perturb_height_midpoint(short x1, short y1, short x2, short y2, short midpo
     write_vga_pixel_entry(midpoint_x, midpoint_y, height_midpoint_value);
 }
 
-int next_packed_table_value(int *remaining, struct PackedValueRecord **cursor)
+int next_packed_table_value(int *remaining, struct SpriteFrame **cursor)
 {
     --*remaining;
     if (*remaining <= 0) {
         *cursor += 1;
-        if ((*remaining = (*cursor)->skip_count) < 0) {
+        if ((*remaining = (*cursor)->duration_or_delta) < 0) {
             *cursor += *remaining;
-            *remaining = (*cursor)->skip_count;
+            *remaining = (*cursor)->duration_or_delta;
         }
     }
-    return (*cursor)->value;
+    return (*cursor)->image_offset;
 }

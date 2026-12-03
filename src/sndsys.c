@@ -17,20 +17,20 @@ extern unsigned char sound_system_irq_line;
 /* PIC vectors and DPMI hooks are shared with the timer and keyboard setup. */
 extern unsigned char picvec;
 extern unsigned char slave_pic_vector_base;
-extern unsigned char sndirq[];
+extern struct InterruptState sndirq;
 extern void save_irq(void *, void(*)(void));
 extern void release_sound_system(void);
 void prepare_sound_system(void);
 extern unsigned char sound_callback_interrupt_number;
 extern unsigned char sound_callback_irq_line;
 struct DpmiInterruptContext { short state; unsigned char saved_registers[20]; };
-extern struct DpmiInterruptContext scbctx;
+extern struct InterruptState scbctx;
 extern int sound_callback_allocation_size;
 extern char *next_screenshot_filename;
 extern void stop_audio_stream(void);
 extern void stop_protracker_module(void);
-extern void restore(void *);
-extern void free_dpmi_memory(int);
+extern void restore(struct InterruptState *record);
+extern void free_dpmi_memory(unsigned int memory_selector);
 extern int save_screen_image(char *);
 extern void release_sound_callback(void);
 /* Entry point of the mapped Sound Blaster IRQ handler. */
@@ -45,7 +45,7 @@ extern unsigned char *audio_dma_memory;
 extern short sound_blaster_base_port;
 extern unsigned dpmi_selector_or_failure_marker;
 extern void __far sound_blaster_irq_handler(void);
-extern int install(void *);
+extern int install(struct InterruptState *record);
 extern unsigned char *allocate_dpmi_memory(int);
 
 int audio_dma_buffer_bytes = SOUND_DMA_DEFAULT_BUFFER_BYTES;
@@ -81,7 +81,7 @@ int configure_sound_dma(int bytes_requested)
             return 0;
         }
     }
-    if (sound_blaster_detected != -1 || scbctx.state == -1) {
+    if (sound_blaster_detected != -1 || scbctx.status == -1) {
         return SOUND_ERROR_INTERRUPT_UNAVAILABLE;
     }
     sound_system_hook_flags = bytes_requested;
@@ -90,7 +90,7 @@ int configure_sound_dma(int bytes_requested)
     sound_system_physical_start = (int)a_0;
     sound_system_mapping_state = (int)((unsigned char __far *)a_0 + SOUND_IRQ_STUB_BYTES);
     /* Install the Sound Blaster transfer hook and reserve its DMA buffer. */
-    if (install(sndirq) != -1) {
+    if (install(&sndirq) != -1) {
         if ((bytes_requested & 1) == 1) {
             interrupt_stub = sound_system_mapped_address;
             interrupt_stub->dsp_base_port = sound_blaster_base_port;

@@ -106,20 +106,20 @@ struct KeyboardBufferState {
     unsigned short head_index;
     unsigned short tail_index;
 };
-extern struct KeyboardInterruptRecord key_irq;
+extern struct InterruptState key_irq;
 extern void remove_keyboard_input_handler(void);
-extern void save_irq(unsigned char *, int);
+extern void save_irq(struct InterruptState *record, void (*cleanup_handler)(void));
 void install_keyboard_input_handler(void);
-extern void restore(unsigned char *);
+extern void restore(struct InterruptState *record);
 extern int keyboard_hook_flags;
 extern int keyboard_mapped_address;
-extern int dpmi_err;
+extern unsigned dpmi_err;
 extern void (*keyboard_handler_address)(void);
 extern void (*keyboard_physical_start)(void);
 extern void (*keyboard_mapping_state)(void);
 extern void clear_keyboard_state(void);
 extern void save_bios_keyboard_flags(void);
-extern void install(int *);
+extern int install(struct InterruptState *record);
 void __interrupt keyboard_interrupt_handler(void);
 extern void __far irq_110(void);
 extern void restore_bios_keyboard_flags(void);
@@ -137,7 +137,7 @@ extern void toggle_keyboard_lock_leds(void);
 extern void update_keyboard_chord_state(void);
 extern void (*key_repeat)(void);
 extern void (*keyboard_release_handler)(void);
-extern void (*key_action_hook)(int, int);
+extern void (*key_action_hook)(unsigned, char *);
 int wait_for_keyboard_controller(void);
 extern void ignore_keyboard_action(void);
 union KeyboardHookFlags hook_flags_word = {
@@ -152,7 +152,7 @@ short keyboard_chord_state = 0;
 short space_pressed = 0;
 void (*key_repeat)(void) = ignore_keyboard_action;
 void (*keyboard_release_handler)(void) = ignore_keyboard_action;
-void (*key_action_hook)(int, int) = (void (*)(int, int))ignore_keyboard_action;
+void (*key_action_hook)(unsigned, char *) = (void (*)(unsigned, char *))ignore_keyboard_action;
 unsigned int keyboard_cheat_signatures[9] = {
     0x000b033d, 0x000a0315, 0x000902af, 0x00110512,
     0xffffffff, 0xffffffff, 0xffffffff, 0x0004012f, 0x0005017a
@@ -179,11 +179,11 @@ void ignore_keyboard_action(void) {
 void install_keyboard_input_handler(void) {
     keyboard_irq_line = KEYBOARD_IRQ_LINE;
     keyboard_interrupt_number = picvec + KEYBOARD_INTERRUPT_REMAP_BASE;
-    save_irq((unsigned char *)&key_irq, (int)remove_keyboard_input_handler);
+    save_irq(&key_irq, remove_keyboard_input_handler);
 }
 
 void remove_keyboard_input_handler(void) {
-    restore((unsigned char *)&key_irq);
+    restore(&key_irq);
 }
 
 int initialize_keyboard_manager(int manager_flags) {
@@ -192,7 +192,7 @@ int initialize_keyboard_manager(int manager_flags) {
         manager_flags = keyboard_hook_flags;
         if (manager_flags == 0) return 0;
     }
-    if (key_irq.installation_status != -1) {
+    if (key_irq.status != -1) {
         clear_keyboard_state();
         save_bios_keyboard_flags();
         keyboard_hook_flags = manager_flags;
@@ -200,7 +200,7 @@ int initialize_keyboard_manager(int manager_flags) {
         keyboard_handler_address = (void (*)(void))keyboard_interrupt_handler;
         keyboard_physical_start = (void (*)(void))irq_110;
         keyboard_mapping_state = (void (*)(void))((unsigned char __far *)irq_110 + 0x39);
-        install((int *)&key_irq);
+        install(&key_irq);
         if ((manager_flags & 1) == 1) {
             int bios_buffer_head_address;
             int bios_buffer_tail_address;
@@ -271,7 +271,7 @@ void update_key_state_from_scan_code(unsigned char current_scan_code) {
 }
 
 void poll_keyboard(void) {
-    if (key_irq.installation_status != -1) {
+    if (key_irq.status != -1) {
         read_keyboard_scan_code();
         if (kbhit()) {
             pending_ascii_key = (unsigned char)getch();

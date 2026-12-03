@@ -28,42 +28,42 @@ extern int (*key_repeat)();
 extern int (*keyboard_release_handler)();
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
-extern int file_error_state;
+extern unsigned char *file_error_state;
 extern int temp;
 extern int frames;
 extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
-extern unsigned char sprite_commands[];
-extern int sfx_data_ptr;
+extern struct SpriteDrawCommand sprite_commands[];
+extern unsigned char *sfx_data_ptr;
 extern int timed_change_count;
 extern int remaining_brick_count;
 extern int current_ball_count;
 extern int spell_count;
 extern struct GameProgressState *score_state;
-extern unsigned char *player_key_flags;
+extern struct PlayerInputFlags *player_key_flags;
 extern unsigned char life_lost_flag;
 extern unsigned char arcade;
 extern unsigned char bonus_index;
 extern unsigned char level_number;
-extern int save_cur; /* Sprite queue cursor restored before each game tick. */
+extern struct SpriteDrawCommand *save_cur; /* Sprite queue cursor restored before each game tick. */
 extern short retrace_tick_count; /* Retrace ticks completed during the current frame. */
 extern short ticklim; /* Retrace ticks required to finish the current frame. */
-extern unsigned char *image_buffer_cursor;
+extern struct SpriteDrawCommand *image_buffer_cursor;
 extern unsigned char current_scan_code;
 extern unsigned char keyboard_scan_byte;
-extern int n_read; /* Number of bytes read into the shared buffer. */
-extern int file_buf_ptr; /* Shared cursor/base for loading image and game assets. */
+extern int n_read;
+extern unsigned char *file_buf_ptr;
 extern void update_mouse(void);
-extern void fatal_exit(unsigned, unsigned);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void handle_s_key(void);
-extern int show_order_info(void);
+extern void show_order_info(void);
 extern void return_to_main_menu(void);
 extern void load_assets(void);
 extern void reset_level(void);
 extern void load_and_draw_level(void);
 extern int wait_level(void);
 extern void entry_prompt(void);
-extern int redraw_level_state(void);
+extern void redraw_level_state(void);
 extern void draw_status(void);
 extern void update_game_status_panel(void);
 extern void init_game(void);
@@ -82,12 +82,12 @@ extern void animate(void);
 extern void adjust(void);
 extern void handle_keyboard_controls(void);
 extern void update(void);
-extern void wait_for_tick(unsigned char); /* The argument selects the requested wait mode. */
-extern void queue_audio(int, int, int, int);
+extern void wait_for_tick(short ticks);
+extern void queue_audio(unsigned char *source, int byte_count, int sample_rate, int playback_mode);
 extern void stop_audio_stream(void);
-extern void set_image_pages(int, int, short, int, int);
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
 extern void redraw_image_region(int, int);
-extern int set_display_mode(int);
+extern int set_display_mode(int mode);
 extern void set_vga_palette_rgb(unsigned char, unsigned char, unsigned char, unsigned char);
 extern void show_page(void);
 extern void reset_keyboard_action_handlers(void);
@@ -509,7 +509,7 @@ void run_gameplay_session(void);
 extern unsigned char lives;
 extern unsigned char difficulty_tier_index;
 extern unsigned char start_decade;
-extern unsigned char score_storage[];
+extern struct GameProgressState score_storage;
 extern void set_game_progress(int, int, int);
 extern int random_in_range(int, int);
 extern unsigned char codeok; /* Set when the restart code is accepted. */
@@ -517,7 +517,7 @@ extern void encode_restart_code(void);
 extern int run_level(void);
 extern struct SpriteFrame racket_sprite_frames[];
 extern int sprite_instance_count;
-extern unsigned char player_key_flag_storage[];
+extern struct PlayerInputFlags player_key_flag_storage;
 extern int enemy_cursor;
 extern int enemy_spawn_wait_time;
 extern struct GameBall *current_ball_pointer;
@@ -525,8 +525,8 @@ extern int motion_dir;
 extern int player_shot_total;
 extern int moving_target_count;
 extern int enemy_timer;
-extern void *palette_base;
-extern unsigned char racket_state_storage[];
+extern unsigned char *palette_base;
+extern struct Racket racket_state_storage;
 extern unsigned char *game_art_base;
 extern struct Racket *racket_object;
 extern void write_dac_palette(void *, int, int, int);
@@ -551,20 +551,20 @@ extern void update_menu_screen(void);
 void load_menu_graphics(void);
 void prep_menu_background(void);
 void wait_menu_select(void);
-extern int title_image_file;
-extern int title_data_filename;
+extern char *title_image_file;
+extern char *title_data_filename;
 extern short sound_blaster_detected;
 extern int file_operation_result;
 extern unsigned char *sprite_memory_base;
-extern int load_next_file();
-extern int load_picture_keep();
+extern int load_next_file(char *file_path);
+extern int load_picture_keep(char *filename);
 extern unsigned char *vga_buffer_base;
 extern struct DisplayModeInfo vga_state;
 extern short page_idx;
 extern short src_page;
 extern void fade_dac(void *, int, int, int);
-extern void plot_transformed_pixel(void *, int);
-extern void draw_page(int);
+extern void plot_transformed_pixel(unsigned char *pixels, int transform_index);
+extern void draw_page(int page);
 extern short audio_stream_flag;
 extern short space_pressed;
 
@@ -606,7 +606,7 @@ start_round_after_load:;
         hook_flags_word |= GAMEPLAY_HOOK_FLAG;
         hook_flags_word &= 0xfffb;
         hook_flags_word |= GAMEPLAY_HOOK_ENABLE_MASK;
-        set_image_pages((int)sprite_commands, 0x100, 4, (int)front_page_bufs, (int)back_page_queue);
+        set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
         wait_for_tick(0);
         wait_for_tick(0);
         for (temp = 0; temp < 4; ++temp) {
@@ -618,9 +618,9 @@ gameplay_frame_loop:;
             set_vga_palette_rgb(0, 0, 0x3f, 0);
         }
         retrace_tick_count = 0;
-        save_cur = (int)image_buffer_cursor;
+        save_cur = image_buffer_cursor;
         do {
-            image_buffer_cursor = (unsigned char *)save_cur;
+            image_buffer_cursor = save_cur;
             handle_s_key();
             ++frames;
             adjust();
@@ -629,7 +629,7 @@ gameplay_frame_loop:;
                 set_vga_palette_rgb(0, 0, 0x2a, 0);
             }
             if (arcade) {
-                player_key_flags[0] |= PLAYER_KEY_FIRE_FLAG;
+                player_key_flags->control_flags |= PLAYER_KEY_FIRE_FLAG;
             }
             update();
             if (keyboard_cheat_flags & PALETTE_FLASH_CHEAT_FLAG) {
@@ -637,7 +637,7 @@ gameplay_frame_loop:;
             }
             shot_cd();
             if (arcade) {
-                player_key_flags[0] &= ~PLAYER_KEY_FIRE_FLAG;
+                player_key_flags->control_flags &= ~PLAYER_KEY_FIRE_FLAG;
             }
             update_falling_spells();
             animate();
@@ -687,7 +687,7 @@ void init_game(void) {
         level_number = (unsigned char)(random_in_range(0, FINAL_RANDOM_LEVEL_INDEX) - 1);
         temp = 0;
     }
-    score_state = (struct GameProgressState *)score_storage;
+    score_state = &score_storage;
     set_game_progress(1, temp, 0);
     if (start_decade) {
         difficulty_tier_index = 1;
@@ -729,9 +729,9 @@ check_level_code:;
 void init_round(void)
 {
     life_lost_flag = 0;
-    player_key_flags = player_key_flag_storage;
+    player_key_flags = &player_key_flag_storage;
     *(int *)player_key_flags = 0;
-    racket_object = (struct Racket *)racket_state_storage;
+    racket_object = &racket_state_storage;
     racket_object->x = 0x90;
     racket_object->y = 0xbc;
     racket_object->sprite_frame_index = 3;
@@ -765,7 +765,7 @@ void init_round(void)
         racket_object->spell_parameter_68 = 0xa;
         motion_dir = 1;
         advance_racket_anim();
-        player_key_flags[1] |= 4;
+        player_key_flags->spell_flags |= 4;
     }
 }
 

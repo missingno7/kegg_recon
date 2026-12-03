@@ -21,19 +21,19 @@ int falling_spell_state_word;
 #pragma pack()
 struct SpriteFrame;
 extern void write_dac_palette(void *, int, int, int);
-extern int next_packed_table_value(void *, void *);
+extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
 extern struct SpriteDrawCommand *image_buffer_cursor;
 extern short mouse_y_mean_recent;
 extern short mouse_x_average_recent;
 extern struct GameProgressState *score_state;
 extern int spell_art_base;
 extern unsigned char bonus_index;
-extern void *palette_base;
+extern unsigned char *palette_base;
 extern struct Racket *racket_object;
 void move_mouse_to(int, int);
 void submit_audio_request(int);
-void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *frame_sequence, int animation_flags);
-void spawn_falling_spell(unsigned char, unsigned char, int, int);
+void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 extern int spell_count;
 extern struct PlayerInputFlags *player_key_flags;
 void update_racket_movement_bounds(void);
@@ -50,7 +50,7 @@ extern void (*current_spell_effect_handler)(void);
 extern struct FallingSpell falling_spells[];
 struct IntRect;
 struct BobFrameMetrics;
-void get_sprite_bounds(struct IntRect *, struct BobFrameMetrics *);
+void get_sprite_bounds(struct IntRect *, void *);
 int rectangles_intersect(void *, void *);
 void remove_falling_spell(void);
 extern short windows_environment_detected;
@@ -232,7 +232,7 @@ void move_falling_spells(void)
     collision_box_a_left = racket_object->x;
     collision_box_a_top = racket_object->y;
     get_sprite_bounds((struct IntRect *)&collision_box_a_left,
-                      (struct BobFrameMetrics *)racket_object->sprite_pointer);
+                      racket_object->sprite_pointer);
     falling_spell_cursor = falling_spells;
     for (spell_cursor = 0; spell_cursor < spell_count; ++spell_cursor) {
         falling_spell_cursor->x = falling_spell_cursor->x;
@@ -249,7 +249,7 @@ void move_falling_spells(void)
             collision_box_b_left = falling_spell_cursor->x;
             b_box_top = falling_spell_cursor->y;
             get_sprite_bounds((struct IntRect *)&collision_box_b_left,
-                              (struct BobFrameMetrics *)sprite_frame_pointer);
+                              (void *)sprite_frame_pointer);
             if (rectangles_intersect(&collision_box_a_left, &collision_box_b_left) != 0) {
                 motion_dir = falling_spell_cursor->variant + 1;
                 temp = falling_spell_cursor->spell_id;

@@ -5,7 +5,7 @@ extern unsigned char keyboard_scan_byte;
 extern unsigned char current_ascii;
 extern unsigned char level_number;
 extern int remaining_brick_count;
-void spawn_falling_spell(unsigned char, unsigned char, int, int);
+void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 extern int spell_count;
 extern struct PlayerInputFlags *player_key_flags;
 void update_racket_movement_bounds(void);

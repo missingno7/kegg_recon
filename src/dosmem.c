@@ -16,20 +16,20 @@ unsigned int dpmi_segment_linear_base;
 #define DOS_PARAGRAPH_SHIFT 4
 extern int random_seed_low;
 extern int random_seed_high;
-extern unsigned int largest_dpmi_free_block_bytes;
+extern int largest_dpmi_free_block_bytes;
 extern int dos_memory_error;
 extern void *heap_block;
 void seed_random_generator(int a, int b);
 int next_random_value(void);
 int random_in_range(int minimum, int maximum);
 void *alloc_heap_block(int byte_count);
-void free_heap_block(void *p);
-unsigned int query_largest_dpmi_free_block(void);
+void free_heap_block(void *memory_block);
+int query_largest_dpmi_free_block(void);
 unsigned int allocate_dpmi_memory(int byte_count);
-void free_dpmi_memory(unsigned int memory_handle);
-unsigned int query_largest_dos_free_block(void);
+void free_dpmi_memory(unsigned int memory_selector);
+int query_largest_dos_free_block(void);
 
-unsigned int largest_dos_free_block_bytes = 0;
+int largest_dos_free_block_bytes = 0;
 /* Shared DPMI allocation status/error code. */
 unsigned int dpmi_err = 0;
 
@@ -65,7 +65,7 @@ void free_dpmi_memory(unsigned int memory_selector) {
     }
 }
 
-unsigned int query_largest_dos_free_block(void) {
+int query_largest_dos_free_block(void) {
     union REGS regs;
     /* AH=48h with BX=FFFFh returns the largest available DOS block in paragraphs. */
     regs.h.ah = DOS_GET_LARGEST_FREE_BLOCK;

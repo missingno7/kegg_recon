@@ -64,11 +64,11 @@ typedef struct HighScoreRecord HighScoreRecord;
 
 struct FontGlyphMetricOffset { int bitmap_offset; int reserved; };
 
-extern short sndirq;
-extern short key_irq;
-extern short tmr_rec;
+extern struct InterruptState sndirq;
+extern struct InterruptState key_irq;
+extern struct InterruptState tmr_rec;
 extern void reset_timer(void);
-extern void start_timer(int);
+extern int start_timer(int rate);
 extern void release_sound_system(void);
 extern int configure_sound_dma(int);
 extern void set_audio_transfer_mode(int);
@@ -79,10 +79,10 @@ extern void remove_keyboard_input_handler(void);
 extern int initialize_keyboard_manager(int);
 void launch_print_order_form(void);
 extern char *ordering_information_text;
-extern int main_palette_fn;
-extern int order_image_filename;
-extern int order_sprite_filename;
-extern int information_data_filename;
+extern char *main_palette_fn;
+extern char *order_image_filename;
+extern char *order_sprite_filename;
+extern char *information_data_filename;
 extern short image_color_depth;
 extern short sound_blaster_detected;
 extern int palette_fade_first_index;
@@ -93,15 +93,15 @@ extern short hook_flags_word;
 extern short space_pressed;
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
-extern int file_error_state;
+extern unsigned char *file_error_state;
 extern int file_operation_result;
 extern unsigned char screen_palette_buffer[];
 extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
-extern unsigned char sprite_commands[];
+extern struct SpriteDrawCommand sprite_commands[];
 extern unsigned char *vga_buffer_base;
-extern int sfx_data_ptr;
-extern char *sprite_memory_base;
+extern unsigned char *sfx_data_ptr;
+extern unsigned char *sprite_memory_base;
 extern unsigned char *game_sprite_base;
 extern int palette_cycle_offset;
 extern int palette_cycle_delay;
@@ -114,39 +114,39 @@ extern unsigned char prior_key_ascii;
 extern unsigned char keyboard_scan_byte;
 extern unsigned char current_ascii;
 extern int n_read;
-extern int file_buf_ptr;
-extern unsigned current_file_name;
+extern unsigned char *file_buf_ptr;
+extern char *current_file_name;
 extern void set_mouse_bounds(int, int, int, int);
-extern int load_next_file(void *);
-extern void fatal_exit(unsigned, unsigned);
+extern int load_next_file(char *file_path);
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void write_dac_palette(void *, int, int, int);
 extern void handle_s_key(void);
-extern void refresh_video_pages(int);
+extern void refresh_video_pages(unsigned char *palette_bytes);
 extern void adjust(void);
 extern void set_page(void);
-extern void apply_palette_gradients(void *, void *);
-extern void wait_for_tick(unsigned char);
-extern int load_picture_keep();
-extern void plot_transformed_pixel(void *, int);
-extern void draw_text(int, int, int);
+extern void apply_palette_gradients(struct PaletteGradient *gradients, unsigned char *palette);
+extern void wait_for_tick(short ticks);
+extern int load_picture_keep(char *filename);
+extern void plot_transformed_pixel(unsigned char *pixels, int transform_index);
+extern char *draw_text(int x, int y, char *text_address);
 extern void configure_text_renderer(struct FontGlyphMetricOffset *, unsigned char *, char, int, int);
 extern void set_text_clip_rect(int, int, int, int);
-extern void queue_audio(int, int, int, int);
-extern void set_image_pages(int, int, short, int, int);
-extern int set_display_mode();
+extern void queue_audio(unsigned char *source, int byte_count, int sample_rate, int playback_mode);
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
+extern int set_display_mode(int mode);
 extern void fade_dac(void *, int, int, int);
 void run_title_screen_loop(void);
-extern int stop_audio_stream();
+extern void stop_audio_stream(void);
 void load_title_screen_assets(void);
 void draw_title_screen(void);
-extern int menu_image_filename;
-extern int menu_sprite_filename;
-extern int menu_data_filename;
+extern char *menu_image_filename;
+extern char *menu_sprite_filename;
+extern char *menu_data_filename;
 extern char *version_text;
 extern char *last_code_prompt;
 extern int prompt_timeout;
 extern int menu_frame;
-extern GlyphRecord *menu_sprite_frame_table;
+extern struct SpriteFrame *menu_sprite_frame_table;
 extern int restart_code_entry_state;
 extern unsigned char codeok;
 extern void draw_restart_code_text(char *);
@@ -158,8 +158,8 @@ extern void cycle_menu_palette(void);
 extern void handle_restart_code_input(void);
 extern void redraw_image_region(int, int);
 extern void show_page(void);
-extern int next_packed_table_value(void *, void *);
-extern SpriteDrawCommand *image_buffer_cursor;
+extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
+extern struct SpriteDrawCommand *image_buffer_cursor;
 extern short mouse_y_mean_recent;
 extern short mouse_x_average_recent;
 extern int keypad_x_min_bounds[];
@@ -175,8 +175,8 @@ extern char *invalid_code_text;
 extern char *valid_code_text;
 extern char *enter_code_prompt;
 extern char *text_entry_buffer;
-extern unsigned int scratch;
-extern unsigned char ptrbuf[];
+extern unsigned scratch;
+extern struct SpriteFrame *ptrbuf;
 extern unsigned char input_char;
 extern int code_index;
 extern int prompt;
@@ -190,7 +190,7 @@ extern unsigned int decade;
 extern unsigned int restart_word;
 extern unsigned char lives;
 extern unsigned char start_decade;
-extern GameProgressState *score_state;
+extern struct GameProgressState *score_state;
 extern unsigned char level_number;
 char *itoa(int, char *, int);
 extern int screen_timer;
@@ -201,23 +201,23 @@ void draw_high_score_table(void);
 void insert_high_score(void);
 void enter_high_score_name(void);
 void wait_for_key_or_click(void);
-extern int draw_page();
-extern int score_image_filename;
-extern int font_sprite_filename;
-extern int score_data_filename;
+extern void draw_page(int page);
+extern char *score_image_filename;
+extern char *font_sprite_filename;
+extern char *score_data_filename;
 extern int brick_art_start;
 extern int spell_art_base;
-extern int enemy_picture;
-extern int monster_art;
+extern unsigned char *enemy_picture;
+extern unsigned char *monster_art;
 extern int player_shot_total;
 extern HighScoreRecord high_score_records[];
-extern unsigned char high_score_values[];
+extern unsigned high_score_values;
 extern char *hall_of_fame_text;
 extern int result;
 extern unsigned char high_score_cursor;
-extern TextRenderState text_render_state;
+extern struct TextRenderState text_render_state;
 extern unsigned minimum_high_score;
-extern unsigned points;
+extern int points;
 extern char *strcpy(char *, const char *);
 extern char *enter_name_text;
 extern char *enjoy_yourself_text;
@@ -227,9 +227,9 @@ extern unsigned char high_score_input_redraw_flag;
 extern void update_mouse(void);
 extern int saved_high_score_state;
 extern char *high_score_filename;
-extern int read_file_with_decoder(char *, void *);
+extern int read_file_with_decoder(char *file_path, unsigned char *destination_buffer);
 extern void validate_high_score_records(void);
-void write_file_buffer(int a, int b, int c);
+int write_file_buffer(char *file_path, void *source_buffer, unsigned int byte_count);
 extern unsigned char high_score_factor_a[];
 extern unsigned char high_score_factor_b[];
 extern unsigned char high_score_checksums[];
@@ -241,16 +241,16 @@ extern char *programming_credits_page;
 void load_instruction_assets(void);
 void prepare_instruction_background(void);
 void show_instruction_page(char *instruction_text);
-extern int brick_sprite_fn;
-extern int spell_sprite_fn;
-extern int foe_sprite_fn;
-extern int racket_sprite_filename;
-extern int digit_sprite_filename;
-extern int monster_sprite_filename;
-extern int monster_anim_fname;
-extern int main_screen_data_filename;
-extern int scoref;
-extern int end_fn;
+extern char *brick_sprite_fn;
+extern char *spell_sprite_fn;
+extern char *foe_sprite_fn;
+extern char *racket_sprite_filename;
+extern char *digit_sprite_filename;
+extern char *monster_sprite_filename;
+extern char *monster_anim_fname;
+extern char *main_screen_data_filename;
+extern char *scoref;
+extern char *end_fn;
 extern char *game_title_text;
 extern short page_idx;
 extern char *ending_page_one;
@@ -261,39 +261,39 @@ extern char *ending_page_five;
 void load_ending_assets(void);
 void prepare_ending_background(void);
 void show_ending_page(char *ending_text);
-extern int score_background_filename;
-extern int score_font_filename;
-extern int end_screen_data_filename;
-extern int publisher_data_filename;
-extern int publisher_image_one_filename;
-extern int publisher_image_two_filename;
-extern int publisher_image_three_filename;
+extern char *score_background_filename;
+extern char *score_font_filename;
+extern char *end_screen_data_filename;
+extern char *publisher_data_filename;
+extern char *publisher_image_one_filename;
+extern char *publisher_image_two_filename;
+extern char *publisher_image_three_filename;
 void set_vga_palette_rgb(unsigned char, unsigned char, unsigned char, unsigned char);
-extern int fill_sprite_data;
+extern unsigned char *fill_sprite_data;
 void load_shared_game_assets(void);
-void render_image_with_options(int, int, int, int, int);
-extern unsigned char *transition_track_data;
+void render_image_with_options(int display_state, int color_depth, unsigned char *render_arg1, int render_arg2, int render_arg3);
+extern struct TransitionTrack *transition_track_data;
 extern int main_menu_return_transition_tracks;
 void load_return_screen_assets(void);
 void prepare_game_asset_read(void);
 void await_input(int);
-extern int file_mark;
-extern int tile_art_base;
-extern int fill_sprite_filename;
-extern int game_font_filename;
-extern int level_data_cursor;
-extern int level_screen_data_filename;
-extern int pause_screen_data_filename;
-extern int game_over_data_filename;
+extern unsigned char *file_mark;
+extern unsigned char *tile_art_base;
+extern char *fill_sprite_filename;
+extern char *game_font_filename;
+extern unsigned char *level_data_cursor;
+extern char *level_screen_data_filename;
+extern char *pause_screen_data_filename;
+extern char *game_over_data_filename;
 extern short page3;
 extern int tileid;
-void clear_draw_page(int);
+void clear_draw_page(short page);
 void draw_background_tiles(void);
 extern unsigned char bonus_index;
 extern int enemy_spawn_wait_time;
 extern int remaining_brick_count;
-extern unsigned short *cell_cursor;
-extern unsigned int current_brick_code;
+extern struct BrickCell *cell_cursor;
+extern unsigned current_brick_code;
 extern int portal_start_x;
 extern int portal_y_source;
 extern int portal_exit_xpos;
@@ -314,9 +314,9 @@ void queue_draws(void);
 extern int sprite_base;
 extern int level_palette_transition_tracks;
 extern int path_count;
-extern int palette_base;
+extern unsigned char *palette_base;
 void init_tracks(void);
-void write_vga_palette(int);
+void write_vga_palette(void *palette_bytes);
 extern int level_number_transition_tracks_a;
 extern int level_prompt_fallback_tracks;
 void write_level_number_glyphs(void);
@@ -327,25 +327,25 @@ extern char monster_font_glyph_metrics[];
 void draw_zero_padded_number(int, int, int, int, int);
 extern int next_extra_life_score;
 void submit_audio_request(int);
-extern unsigned char frames;
+extern int frames;
 extern char brick_sprite_offsets_remaining[];
 void copy_tile_to_page(int, int);
-void spawn_animated_sprite(int, int, int, int, int, int, int);
-void spawn_falling_spell(unsigned char, unsigned char, int, int);
+void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 void draw_level_tile_on_pages(int a, int b, int c);
 extern int timed_change_count;
 void tick_level_change_queue(void);
-extern TimedLevelChange *timed_change_cursor;
-extern int timed_change_records;
+extern struct TimedLevelChange *timed_change_cursor;
+extern struct TimedLevelChange timed_change_records[];
 extern int timed_event_cursor;
 void apply_timed_level_change(void);
 extern int work_value;
 extern int spell_count;
-extern PlayerInputFlags *player_key_flags;
+extern struct PlayerInputFlags *player_key_flags;
 void update_racket_movement_bounds(void);
 void move_falling_spells(void);
 
-GlyphRecord menu_sprite_animation_frames[91] = {
+struct SpriteFrame menu_sprite_animation_frames[91] = {
     {4212, 1},
     {3704, 1},
     {3196, 1},
@@ -1517,7 +1517,7 @@ extern int (*key_repeat)();
 extern int (*keyboard_release_handler)();
 extern int current_ball_count;
 extern unsigned char life_lost_flag;
-extern int save_cur;
+extern struct SpriteDrawCommand *save_cur;
 extern short retrace_tick_count;
 extern short ticklim;
 extern void init_game(void);
@@ -1535,18 +1535,18 @@ extern void update(void);
 extern void reset_keyboard_action_handlers(void);
 void run_gameplay_session(void);
 extern unsigned char difficulty_tier_index;
-extern unsigned char score_storage[];
+extern struct GameProgressState score_storage;
 extern void set_game_progress(int, int, int);
 extern int random_in_range(int, int);
 extern int run_level(void);
 extern int sprite_instance_count;
-extern unsigned char player_key_flag_storage[];
+extern struct PlayerInputFlags player_key_flag_storage;
 extern int enemy_cursor;
 extern GameBall *current_ball_pointer;
 extern int motion_dir;
 extern int moving_target_count;
 extern int enemy_timer;
-extern unsigned char racket_state_storage[];
+extern struct Racket racket_state_storage;
 extern unsigned char *game_art_base;
 extern void advance_racket_anim(void);
 extern void start_spell_animation_e(void);
@@ -1557,8 +1557,8 @@ extern void initialize_main_menu(void);
 void load_menu_graphics(void);
 void prep_menu_background(void);
 void wait_menu_select(void);
-extern int title_image_file;
-extern int title_data_filename;
+extern char *title_image_file;
+extern char *title_data_filename;
 extern short audio_stream_flag;
 extern char *best_of_the_bests_text;
 extern char *immortality_cheat_phrase;
@@ -1615,7 +1615,7 @@ void initialize_main_menu(void)
 void load_menu_graphics(void)
 {
     file_buf_ptr = file_error_state;
-    sprite_memory_base = (unsigned char *)file_buf_ptr;
+    sprite_memory_base = file_buf_ptr;
     file_operation_result = load_picture_keep(title_image_file);
     if (file_operation_result) {
         fatal_exit(file_operation_result, title_image_file);
@@ -1660,9 +1660,9 @@ void launch_print_order_form(void)
     int saved_timer_irq_state;
     int saved_keyboard_irq_state;
     int saved_sound_irq_state;
-    saved_timer_irq_state = tmr_rec;
-    saved_keyboard_irq_state = key_irq;
-    saved_sound_irq_state = sndirq;
+    saved_timer_irq_state = tmr_rec.status;
+    saved_keyboard_irq_state = key_irq.status;
+    saved_sound_irq_state = sndirq.status;
     set_audio_transfer_mode(0);
     reset_timer();
     remove_keyboard_input_handler();
@@ -1689,25 +1689,25 @@ void show_high_score_screen(void)
     int saved_palette_state;
     for (;;) {
         set_display_mode(2);
-        file_buf_ptr = (unsigned char *)file_error_state;
+        file_buf_ptr = file_error_state;
         sprite_memory_base = file_buf_ptr;
         file_operation_result = load_picture_keep(order_image_filename);
         if (file_operation_result) {
             fatal_exit(file_operation_result, current_file_name);
         }
         game_sprite_base = file_buf_ptr;
-        file_operation_result = load_next_file((void *)order_sprite_filename);
+        file_operation_result = load_next_file(order_sprite_filename);
         if (file_operation_result) {
             fatal_exit(file_operation_result, current_file_name);
         }
         vga_buffer_base = file_buf_ptr + 0x900;
-        file_operation_result = load_next_file((void *)main_palette_fn);
+        file_operation_result = load_next_file(main_palette_fn);
         if (file_operation_result) {
             fatal_exit(file_operation_result, current_file_name);
         }
         if (sound_blaster_detected == -1) {
             sfx_data_ptr = file_buf_ptr;
-            file_operation_result = load_next_file((void *)information_data_filename);
+            file_operation_result = load_next_file(information_data_filename);
             if (file_operation_result) {
                 fatal_exit(file_operation_result, current_file_name);
             }
@@ -1721,10 +1721,10 @@ void show_high_score_screen(void)
         set_text_clip_rect(vga_state.viewport_left + 6, vga_state.viewport_top + 4, vga_state.viewport_right_or_width - 6, vga_state.viewport_bottom_or_height - 2);
         drawpage = page2;
         image_color_depth = 8;
-        draw_text(8, 8, (int)ordering_information_text);
+        draw_text(8, 8, ordering_information_text);
         drawpage = saved_video_page;
         image_color_depth = saved_palette_state;
-        refresh_video_pages(pic_of);
+        refresh_video_pages((unsigned char *)pic_of);
         palette_fade_first_index = 1;
         palette_fade_end_index = 0xbf;
         fade_dac((void *)(pic_of + 3), 0, -0x3f, -3);
@@ -1738,7 +1738,7 @@ void show_high_score_screen(void)
         hook_flags_word = (((hook_flags_word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
         menu_result = 0;
         space_pressed = 0;
-        set_image_pages((int)sprite_commands, 0x100, 4, (int)front_page_bufs, (int)back_page_queue);
+        set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
 order_screen_poll:;
         wait_for_tick(3);
         if (prior_key_ascii == 0x50 || current_ascii != 0x50) break;
@@ -1774,27 +1774,27 @@ void update_menu_screen(void)
 
 void load_title_screen_assets(void)
 {
-    file_buf_ptr = (unsigned char *)file_error_state;
+    file_buf_ptr = file_error_state;
     sprite_memory_base = file_buf_ptr;
     file_operation_result = load_picture_keep(menu_image_filename);
     if (file_operation_result) {
         fatal_exit(file_operation_result, menu_image_filename);
     }
     game_sprite_base = file_buf_ptr;
-    file_operation_result = load_next_file((void *)menu_sprite_filename);
+    file_operation_result = load_next_file(menu_sprite_filename);
     if (file_operation_result) {
         fatal_exit(file_operation_result, menu_sprite_filename);
     }
     if (sound_blaster_detected == -1) {
         sfx_data_ptr = file_buf_ptr;
-        file_operation_result = load_next_file((void *)menu_data_filename);
+        file_operation_result = load_next_file(menu_data_filename);
         if (file_operation_result) {
             fatal_exit(file_operation_result, menu_data_filename);
         }
         queue_audio(sfx_data_ptr, n_read, 0x1f40, -1);
     }
     vga_buffer_base = file_buf_ptr + 0xc00;
-    file_operation_result = load_next_file((void *)main_palette_fn);
+    file_operation_result = load_next_file(main_palette_fn);
     if (file_operation_result) {
         fatal_exit(file_operation_result, main_palette_fn);
     }
@@ -1813,10 +1813,10 @@ void draw_title_screen(void)
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
     drawpage = page2;
     image_color_depth = 8;
-    draw_text(0x10, 0x36, (int)version_text);
+    draw_text(0x10, 0x36, version_text);
     drawpage = saved_video_page;
     image_color_depth = saved_palette_state;
-    refresh_video_pages((int)(sprite_memory_base + vga_state.buffer_size_or_draw_parameter));
+    refresh_video_pages(sprite_memory_base + vga_state.buffer_size_or_draw_parameter);
     set_mouse_bounds(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, 0xc4);
     menu_frame = 1;
     menu_sprite_frame_table = menu_sprite_animation_frames;
@@ -1836,7 +1836,7 @@ void run_title_screen_loop(void)
     hook_flags_word = (((hook_flags_word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
     menu_result = 0;
     space_pressed = 0;
-    set_image_pages((int)sprite_commands, 0x100, 4, (int)front_page_bufs, (int)back_page_queue);
+    set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
     while (menu_result == 0) {
         wait_for_tick(3);
         adjust();
@@ -1858,7 +1858,7 @@ void update_menu_sprite_animation(void) {
 }
 
 void queue_menu_sprite(void) {
-    image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + menu_sprite_frame_table->offset);
+    image_buffer_cursor->sprite_or_frame = game_sprite_base + menu_sprite_frame_table->image_offset;
     image_buffer_cursor->x = mouse_x_average_recent;
     image_buffer_cursor->y = mouse_y_mean_recent;
     image_buffer_cursor->flags = 0;
@@ -1949,7 +1949,7 @@ void handle_restart_code_input(void)
         }
     }
     if (restart_code_entry_state && code_index == -1) {
-        scratch = strtoul(text_entry_buffer, (void *)ptrbuf, 0x10);
+        scratch = strtoul(text_entry_buffer, (char **)&ptrbuf, 0x10);
         if (decode_restart_code(scratch)) {
             draw_restart_code_text(valid_code_text);
         } else {
@@ -1971,10 +1971,10 @@ void draw_restart_code_text(char *message)
     image_color_depth = 8;
     drawpage = src_page;
     copy_clipped_screen_rectangle(page2, 0, 0xd7, 0x13f, 0xef, drawpage, 0, 0xd7);
-    draw_text(0x10, 0xda, (int)message);
+    draw_text(0x10, 0xda, message);
     drawpage = dst_page;
     copy_clipped_screen_rectangle(page2, 0, 0xd7, 0x13f, 0xef, drawpage, 0, 0xd7);
-    draw_text(0x10, 0xda, (int)message);
+    draw_text(0x10, 0xda, message);
     image_color_depth = saved_palette_state;
     drawpage = saved_video_page;
 }
@@ -1988,7 +1988,7 @@ int decode_restart_code(unsigned long encoded_restart_code)
     parity = (encoded_restart_code >> RESTART_CODE_PARITY_SHIFT) & RESTART_CODE_PARITY_MASK;
     restart_word = ~(((encoded_restart_code >> RESTART_CODE_LIVES_SHIFT) & RESTART_CODE_VALUE_MASK) ^ (~(decade + 2) << RESTART_CODE_CHECK_SHIFT)) & RESTART_CODE_VALUE_MASK;
     if (scratch == restart_word) {
-        restart_word = ((decade ^ (((unsigned)scratch >> 1) ^ ((unsigned)scratch >> 3))) ^ (decade >> 1)) & 1;
+        restart_word = ((decade ^ ((scratch >> 1) ^ (scratch >> 3))) ^ (decade >> 1)) & 1;
         if (parity == restart_word) {
             lives = (signed char)scratch;
             start_decade = (unsigned char)decade;
@@ -2004,7 +2004,7 @@ void encode_restart_code(void)
 {
     scratch = score_state->life_balance & RESTART_CODE_VALUE_MASK;
     decade = (level_number / 0xa) & 7;
-    parity = ((decade ^ (((unsigned)scratch >> 1) ^ ((unsigned)scratch >> 3))) ^ (decade >> 1)) & 1;
+    parity = ((decade ^ ((scratch >> 1) ^ (scratch >> 3))) ^ (decade >> 1)) & 1;
     restart_word = ~((~(decade + 2) << RESTART_CODE_CHECK_SHIFT) ^ scratch) & RESTART_CODE_VALUE_MASK;
     restart_word = ((((restart_word << RESTART_CODE_LIVES_SHIFT) | (parity << RESTART_CODE_PARITY_SHIFT)) | (decade << RESTART_CODE_DECADE_SHIFT)) | scratch) ^ RESTART_CODE_XOR_KEY;
     restart_word = (restart_word << RESTART_CODE_NIBBLE_SHIFT) | (restart_word >> RESTART_CODE_ROTATE_BACK_SHIFT);
@@ -2058,7 +2058,7 @@ void load_game_over_assets(void)
 void prepare_game_over_background(void)
 {
     plot_transformed_pixel(sprite_memory_base, page2);
-    refresh_video_pages((int)(sprite_memory_base + vga_state.buffer_size_or_draw_parameter));
+    refresh_video_pages(sprite_memory_base + vga_state.buffer_size_or_draw_parameter);
     image_color_depth = 8;
 }
 
@@ -2069,21 +2069,21 @@ void draw_high_score_table(void)
     char *text_buffer;
     configure_text_renderer(large_title_glyph_metrics, game_sprite_base, 0, 0x11, 0x17);
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
-    draw_text(0x32, 0x10, (int)hall_of_fame_text);
+    draw_text(0x32, 0x10, hall_of_fame_text);
     text_y = 0x32;
     for (high_score_cursor = 1; high_score_cursor <= HIGH_SCORE_VISIBLE_ROWS; ++high_score_cursor) {
         text_buffer = text_entry_buffer;
         itoa(high_score_cursor, text_buffer, 0xa);
         strcat(text_buffer, ".");
         text_x = 0xe;
-        draw_text(text_x, text_y, (int)text_buffer);
+        draw_text(text_x, text_y, text_buffer);
         text_y += text_render_state.line_advance;
     }
     text_y = 0x32;
     for (high_score_cursor = 0; high_score_cursor < HIGH_SCORE_VISIBLE_ROWS; ++high_score_cursor) {
         text_x = 0x36;
         text_buffer = high_score_records[high_score_cursor].name.bytes;
-        draw_text(text_x, text_y, (int)text_buffer);
+        draw_text(text_x, text_y, text_buffer);
         text_y += text_render_state.line_advance;
     }
     text_y = 0x32;
@@ -2092,7 +2092,7 @@ void draw_high_score_table(void)
         text_buffer = text_entry_buffer;
         ltoa(result, text_buffer, 0xa);
         text_x = ((6 - strlen(text_buffer)) * 0x11) + 0xd5;
-        draw_text(text_x, text_y, (int)text_buffer);
+        draw_text(text_x, text_y, text_buffer);
         text_y += text_render_state.line_advance;
     }
 }
@@ -2161,12 +2161,12 @@ void enter_high_score_name(void)
             if (high_score_input_redraw_flag) {
                 high_score_input_redraw_flag = 0;
                 copy_clipped_screen_rectangle(page2, 0xe, 0x32, vga_state.viewport_right_or_width, 0xa5, drawpage, 0xe, 0x32);
-                draw_text(0x36, (text_render_state.line_advance * points) + 0x32, (int)text_entry_buffer);
+                draw_text(0x36, (text_render_state.line_advance * points) + 0x32, text_entry_buffer);
             }
             if (high_score_name_timer == 0x23) {
                 copy_clipped_screen_rectangle(page2, 0x24, 0xae, vga_state.viewport_right_or_width, 0xc5, drawpage, 0x24, 0xae);
                 if (cursor_direction < 0) {
-                    draw_text(0x24, 0xae, (int)enter_name_text);
+                    draw_text(0x24, 0xae, enter_name_text);
                 }
             }
             wait_for_tick(1);
@@ -2175,7 +2175,7 @@ void enter_high_score_name(void)
         points = 0xffffffff;
     }
     drawpage = page2;
-    draw_text(0x32, 0xae, (int)enjoy_yourself_text);
+    draw_text(0x32, 0xae, enjoy_yourself_text);
 }
 
 void wait_for_key_or_click(void)
@@ -2214,12 +2214,12 @@ void write_high_score_table(void)
     validate_high_score_records();
     validate_high_score_records();
     saved_high_score_state = result;
-    write_file_buffer((int)high_score_filename, file_buf_ptr, HIGH_SCORE_FILE_SIZE);
+    write_file_buffer(high_score_filename, file_buf_ptr, HIGH_SCORE_FILE_SIZE);
 }
 
 void validate_high_score_records(void)
 {
-    file_buf_ptr = (int)high_score_records;
+    file_buf_ptr = (unsigned char *)high_score_records;
     result = 0;
     for (high_score_record_index = 0; high_score_record_index < HIGH_SCORE_VISIBLE_ROWS; ++high_score_record_index) {
         result ^= ~(high_score_records[high_score_record_index].score << high_score_record_index);
@@ -2268,7 +2268,7 @@ void load_instruction_assets(void)
 void prepare_instruction_background(void)
 {
     plot_transformed_pixel(sprite_memory_base, page2);
-    refresh_video_pages((int)((sprite_memory_base + vga_state.buffer_size_or_draw_parameter) + 1536));
+    refresh_video_pages((sprite_memory_base + vga_state.buffer_size_or_draw_parameter) + 1536);
     image_color_depth = 8;
 }
 
@@ -2279,10 +2279,10 @@ void show_instruction_page(char *instruction_text)
     drawpage = page_idx;
     configure_text_renderer(large_title_glyph_metrics, game_sprite_base, 0, 0x11, 0x17);
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
-    draw_text(0x40, 0xa, (int)game_title_text);
+    draw_text(0x40, 0xa, game_title_text);
     configure_text_renderer(small_text_glyph_metrics, game_sprite_base, 0, 0xa, 0xd);
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
-    draw_text(7, 0x1e, (int)instruction_text);
+    draw_text(7, 0x1e, instruction_text);
     if (image_buffer_error_code) {
         fatal_exit(image_buffer_error_code, 0);
     }
@@ -2322,7 +2322,7 @@ void load_ending_assets(void)
 void prepare_ending_background(void)
 {
     plot_transformed_pixel(sprite_memory_base, page2);
-    refresh_video_pages((int)(sprite_memory_base + vga_state.buffer_size_or_draw_parameter + 0x900));
+    refresh_video_pages(sprite_memory_base + vga_state.buffer_size_or_draw_parameter + 0x900);
     image_color_depth = 8;
 }
 
@@ -2333,10 +2333,10 @@ void show_ending_page(char *ending_text)
     drawpage = page_idx;
     configure_text_renderer(large_title_glyph_metrics, game_sprite_base, 0, 17, 23);
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
-    draw_text(0x40, 10, (int)game_title_text);
+    draw_text(0x40, 10, game_title_text);
     configure_text_renderer(small_text_glyph_metrics, game_sprite_base, 0, 10, 13);
     set_text_clip_rect(vga_state.viewport_left, vga_state.viewport_top, vga_state.viewport_right_or_width, vga_state.viewport_bottom_or_height);
-    draw_text(7, 30, (int)ending_text);
+    draw_text(7, 30, ending_text);
     if (image_buffer_error_code != 0)
         fatal_exit(image_buffer_error_code, 0);
     screen_timer = 0x5208;
@@ -2355,7 +2355,7 @@ void run_screen_transition(void)
     set_display_mode(1);
     file_buf_ptr = file_error_state;
     fade_dac(vga_buffer_base, 0, 0x3f, 8);
-    sprite_memory_base = (char *)file_buf_ptr;
+    sprite_memory_base = file_buf_ptr;
     vga_buffer_base = sprite_memory_base + vga_state.buffer_size_or_draw_parameter;
     load_picture_keep(publisher_image_one_filename);
     saved_screen_buffer_a = file_buf_ptr;
@@ -2415,7 +2415,7 @@ void return_to_main_menu(void)
     file_buf_ptr = file_error_state;
     load_return_screen_assets();
     queue_audio(sfx_data_ptr, n_read, 0x1f40, -1);
-    transition_track_data = (unsigned char *)&main_menu_return_transition_tracks;
+    transition_track_data = (struct TransitionTrack *)&main_menu_return_transition_tracks;
     prepare_game_asset_read();
     hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
     await_input(0x8ca);
@@ -2487,7 +2487,7 @@ void draw_level_tile_on_pages(int a, int b, int c);
 
 void copy_tile_to_page(int a, int b);
 
-void refresh_video_pages(int a);
+void refresh_video_pages(unsigned char *palette_bytes);
 
 void process_timed_level_changes(void);
 

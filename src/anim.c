@@ -14,11 +14,11 @@
 
 unsigned char spell_slots[8];
 struct FallingSpell falling_spells[24];
-struct SpriteDrawCommand front_page_bufs[512];
-struct SpriteDrawCommand back_page_queue[512];
+unsigned char front_page_bufs[5120];
+unsigned char back_page_queue[5120];
 struct SpriteDrawCommand sprite_commands[256];
 int remaining_brick_count;
-int timed_change_cursor;
+struct TimedLevelChange *timed_change_cursor;
 struct BrickCell *cell_cursor;
 int sprite_instance_count;
 /* Animated sprite records and frame updates. */
@@ -32,7 +32,7 @@ extern int temp;
 extern int sprite_removal_index;
 extern int current_ball_count;
 extern int game_ball_slot;
-extern char *bolt_cursor;
+extern struct AuxiliaryProjectile *bolt_cursor;
 extern struct GameBall *current_ball_pointer;
 extern struct GameBall game_balls[];
 extern void move_auxiliary_projectiles(void);
@@ -70,11 +70,11 @@ extern struct Racket *racket_object;
 extern int collision_box_a_left;
 struct AnimatedSprite sprite_animations[50];
 struct TimedLevelChange timed_change_records[288];
-int vga_buffer_base;
-int sprite_memory_base;
-int sfx_data_ptr;
-int game_sprite_base;
-int current_brick_code;
+unsigned char *vga_buffer_base;
+unsigned char *sprite_memory_base;
+unsigned char *sfx_data_ptr;
+unsigned char *game_sprite_base;
+unsigned current_brick_code;
 int timed_event_cursor;
 
 extern int collision_box_a_top;
@@ -121,12 +121,14 @@ short level_prompt_fallback_tracks[19] = {
     0x640, 0, 0x640
 };
 /* Drop-value map indexed by tile codes in LEVEL_MAPPED_TILE_FIRST..LAST. */
-short brick_code_mapping[53] = {
-    0, 0x32, 0, 0, 0, 0x780, 0, 0x1400, 0, 0, 0, 0,
-    0, 0x32, 0, 0, 0, 0x640, 0, -640, -1, 0, 0, 0,
-    0, 0x32, 0, 0, 0, 0xa00, 0, -640, -1, 0, 0, 0,
-    0, 0x32, 0, 0, 0, 0x640, 0, -640, -1, 0, 0, 0,
-    0, 0x32
+unsigned char brick_code_mapping[106] = {
+    0, 0, 0x32, 0, 0, 0, 0, 0, 0, 0, 0x80, 0x7, 0, 0, 0, 0x14,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x32, 0, 0, 0, 0, 0,
+    0, 0, 0x40, 0x6, 0, 0, 0x80, 0xfd, 0xff, 0xff, 0, 0, 0, 0, 0, 0,
+    0, 0, 0x32, 0, 0, 0, 0, 0, 0, 0, 0, 0xa, 0, 0, 0x80, 0xfd,
+    0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0x32, 0, 0, 0, 0, 0,
+    0, 0, 0x40, 0x6, 0, 0, 0x80, 0xfd, 0xff, 0xff, 0, 0, 0, 0, 0, 0,
+    0, 0, 0x32
 };
 int main_menu_return_transition_tracks[23] = {
     0xa00, 0xa00, 0, 0, 0x96, 0x87be, 0xfa0, 0x640, 0, 0, 0x96, 0,

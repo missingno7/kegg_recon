@@ -60,12 +60,12 @@ extern short src_page;
 extern short dst_page;
 union KeyboardHookFlags { short word; unsigned char bytes[2]; };
 extern union KeyboardHookFlags hook_flags_word;
-extern int file_error_state;
+extern unsigned char *file_error_state;
 extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
-extern unsigned char sprite_commands[];
+extern struct SpriteDrawCommand sprite_commands[];
 extern unsigned char *vga_buffer_base;
-extern int sprite_memory_base;
+extern unsigned char *sprite_memory_base;
 extern unsigned char *game_sprite_base;
 extern struct DisplayModeInfo vga_state;
 void save_bios(void);
@@ -78,8 +78,8 @@ int last_displayed_enemy_health;
 int attack_frame_count;
 int attack_delay;
 
-extern int file_buf_ptr;
-extern void fatal_exit(unsigned, unsigned);
+extern unsigned char *file_buf_ptr;
+extern void fatal_exit(unsigned error_code, char *error_message);
 extern void copy_screen_span_entry(int, int, int, int, int);
 extern void handle_s_key(void);
 extern void load_monster_art(void);
@@ -97,8 +97,8 @@ extern void firein(void);
 extern void update_auxiliary_projectiles(void);
 extern void update_enemy_attack_cycle(void);
 extern void animate(void);
-extern void spawn_animated_sprite(int, int, int, int, int, struct SpriteFrame *, int);
-extern void wait_for_tick(unsigned char);
+extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
+extern void wait_for_tick(short ticks);
 int enemy_shot_countdown;
 int enemy_fire_acceleration;
 struct AuxiliaryProjectile *bolt_cursor;
@@ -108,9 +108,9 @@ int hud_flash_ticks;
 int enemy_projectile_count;
 int attack_cooldown;
 
-extern void plot_transformed_pixel(void *, int);
+extern void plot_transformed_pixel(unsigned char *pixels, int transform_index);
 extern void submit_audio_request(int);
-extern void set_image_pages(unsigned char *, int, short, unsigned char *, unsigned char *);
+extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
 extern void redraw_image_region(int, int);
 extern int random_in_range(int, int);
 extern void fade_dac(void *, int, int, int);
@@ -118,7 +118,7 @@ extern void show_page(void);
 extern int palette_fade_delay_ticks;
 extern int work_value;
 extern int temp;
-extern void write_vga_palette(void *);
+extern void write_vga_palette(void *palette_bytes);
 extern unsigned char difficulty_tier_index;
 extern unsigned char arcade;
 extern unsigned char g_e46b;
@@ -146,7 +146,7 @@ extern int sprite_instance_count;
 extern int sprite_removal_index;
 extern int current_ball_count;
 extern int game_ball_slot;
-extern char *sprite_current;
+extern struct AnimatedSprite *sprite_current;
 extern struct GameBall *current_ball_pointer;
 extern struct GameBall game_balls[];
 extern void move_auxiliary_projectiles(void);
@@ -165,13 +165,13 @@ void remove_game_ball(void);
 void spawn_game_ball(int x, int y);
 extern short history_mouse_x_0;
 extern short mouse_y_sample_0;
-extern int fill_clipped_vga_rectangle(int, int, int, int, int, int);
+extern void fill_clipped_vga_rectangle(int page, int left, int top, int right, int bottom, int color);
 extern void write_dac_palette(void *, int, int, int);
 extern int player_shot_button_latch;
 extern struct SpriteDrawCommand *image_buffer_cursor;
 extern struct SpriteFrame player_projectile_animation_frames[];
-extern void spawn_auxiliary_projectile(int, int, int, int, int, int, struct SpriteFrame *);
-extern int next_packed_table_value(void *, void *);
+extern void spawn_auxiliary_projectile(int target_type, int damage, int x, int y, int velocity_x, int velocity_y, struct SpriteFrame *frame_sequence);
+extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
 extern int frames_intersect_inset(struct BobFrameMetrics, int, int, struct BobFrameMetrics, int, int, int, int, int, int);
 void *memcpy(void *, const void *, size_t);
 extern struct SpriteFrame enemy_projectile_animation_frames[];
@@ -231,7 +231,7 @@ int run_level(void)
     aitune();
     wait_for_tick(0);
     wait_for_tick(0);
-    plot_transformed_pixel((void *)sprite_memory_base, page2);
+    plot_transformed_pixel(sprite_memory_base, page2);
     copy_screen_span_entry(page2, 0, src_page, 0, vga_state.buffer_size_or_draw_parameter);
     copy_screen_span_entry(page2, 0, dst_page, 0, vga_state.buffer_size_or_draw_parameter);
     page_idx = page2;
@@ -426,7 +426,7 @@ void firein(void)
             player_shot_button_latch = 0;
         }
     }
-    image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + PLAYER_SHOT_SPRITE_OFFSET);
+    image_buffer_cursor->sprite_or_frame = game_sprite_base + PLAYER_SHOT_SPRITE_OFFSET;
     image_buffer_cursor->x = mouse_x_average_recent;
     image_buffer_cursor->y = mouse_y_mean_recent;
     image_buffer_cursor->flags = 0;
@@ -445,7 +445,7 @@ void move_auxiliary_projectiles(void)
         bolt_cursor->x += bolt_cursor->velocity_x;
         bolt_cursor->y += bolt_cursor->velocity_y;
         next_packed_table_value(&bolt_cursor->frame_info, &bolt_cursor->frame_offset);
-        shot_frame_info = (struct BobFrameMetrics *)(bolt_cursor->sprite_data + ((struct SpriteFrame *)bolt_cursor->frame_offset)->image_offset);
+        shot_frame_info = (struct BobFrameMetrics *)(bolt_cursor->sprite_data + bolt_cursor->frame_offset->image_offset);
         if ((bolt_cursor->x >> 4) > 0x150 || (bolt_cursor->x >> 4) < -0x10 || (bolt_cursor->y >> 4) > 0xd8 || (bolt_cursor->y >> 4) < -0x10) {
             remove_auxiliary_projectile();
             continue;
@@ -504,7 +504,7 @@ void spawn_auxiliary_projectile(int target_type, int damage_amount, int x, int y
         bolt_cursor->velocity_x = velocity_x;
         bolt_cursor->velocity_y = velocity_y;
         bolt_cursor->frame_info = 0;
-        bolt_cursor->frame_offset = ((unsigned char *)frame_sequence) - sizeof(*frame_sequence);
+        bolt_cursor->frame_offset = frame_sequence - 1;
         bolt_cursor->sprite_data = game_sprite_base;
         ++enemy_projectile_count;
     }
@@ -523,7 +523,7 @@ void update_enemy_attack_cycle(void)
     if (enemy_health_current > 0) {
         --enemy_attack_timer;
         if (enemy_attack_timer <= 0) {
-            image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + ENEMY_ATTACK_FLASH_OFFSET);
+            image_buffer_cursor->sprite_or_frame = game_sprite_base + ENEMY_ATTACK_FLASH_OFFSET;
             image_buffer_cursor->x = ENEMY_DRAW_X;
             image_buffer_cursor->y = ENEMY_DRAW_Y;
             image_buffer_cursor->flags = 0;
@@ -553,13 +553,13 @@ void update_enemy_attack_cycle(void)
         }
         if (!emitted_effect) {
             if (enemy_attack_timer < 0xf || (attack_delay - 0x14) < enemy_attack_timer) {
-                image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + ENEMY_ATTACK_WINDUP_OFFSET);
+                image_buffer_cursor->sprite_or_frame = game_sprite_base + ENEMY_ATTACK_WINDUP_OFFSET;
                 image_buffer_cursor->x = ENEMY_DRAW_X;
                 image_buffer_cursor->y = ENEMY_DRAW_Y;
                 image_buffer_cursor->flags = 0;
                 ++image_buffer_cursor;
             } else {
-                image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + ENEMY_IDLE_SPRITE_OFFSET);
+                image_buffer_cursor->sprite_or_frame = game_sprite_base + ENEMY_IDLE_SPRITE_OFFSET;
                 image_buffer_cursor->x = ENEMY_DRAW_X;
                 image_buffer_cursor->y = ENEMY_DRAW_Y;
                 image_buffer_cursor->flags = 0;
@@ -568,7 +568,7 @@ void update_enemy_attack_cycle(void)
         }
         return;
     }
-    image_buffer_cursor->sprite_or_frame = (int)(game_sprite_base + ENEMY_ATTACK_FLASH_OFFSET);
+    image_buffer_cursor->sprite_or_frame = game_sprite_base + ENEMY_ATTACK_FLASH_OFFSET;
     image_buffer_cursor->x = ENEMY_DRAW_X;
     image_buffer_cursor->y = ENEMY_DRAW_Y;
     image_buffer_cursor->flags = 0;
