@@ -86,10 +86,6 @@ enum KeyboardCheatSignatureIndex {
     KEYBOARD_CHEAT_SIGNATURE_COUNT = 9
 };
 
-union KeyboardHookFlags {
-    unsigned short word;
-    unsigned char bytes[2];
-};
 extern union KeyboardKeyBitmap scan_code_bitmap[8], translated_key_bitmap[8];
 extern unsigned char current_ascii, pending_ascii_key, previous_scan_code, latest_scan_byte, current_scan_code, bios_keyboard_lock_flags, prior_key_ascii, keyboard_scan_byte;
 void ignore_keyboard_action(void);

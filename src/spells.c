@@ -41,9 +41,9 @@ void move_falling_spells(void);
 extern struct FallingSpell *falling_spell_cursor;
 extern int spell_cursor;
 extern int motion_dir;
-extern int collision_box_a_left;
+extern struct IntRect collision_box_a_left;
 extern int collision_box_a_top;
-extern int collision_box_b_left;
+extern struct IntRect collision_box_b_left;
 extern int b_box_top;
 extern int sprite_frame_pointer;
 extern void (*current_spell_effect_handler)(void);
@@ -51,7 +51,7 @@ extern struct FallingSpell falling_spells[];
 struct IntRect;
 struct BobFrameMetrics;
 void get_sprite_bounds(struct IntRect *, void *);
-int rectangles_intersect(void *, void *);
+int rectangles_intersect(struct IntRect *, struct IntRect *);
 void remove_falling_spell(void);
 extern short windows_environment_detected;
 void resize_racket(void);
@@ -62,7 +62,7 @@ extern void adjust_game_ball_velocity(void);
 extern int game_ball_slot;
 extern int current_ball_count;
 extern struct GameBall *current_ball_pointer;
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern int moving_target_number;
 extern int moving_target_count;
 extern struct EnemyProjectile *moving_target_cursor;
@@ -229,9 +229,9 @@ void move_falling_spells(void)
 {
     int unused_stack_slot;
 
-    collision_box_a_left = racket_object->x;
-    collision_box_a_top = racket_object->y;
-    get_sprite_bounds((struct IntRect *)&collision_box_a_left,
+    collision_box_a_left.left = racket_object->x;
+    collision_box_a_left.top = racket_object->y;
+    get_sprite_bounds(&collision_box_a_left,
                       racket_object->sprite_pointer);
     falling_spell_cursor = falling_spells;
     for (spell_cursor = 0; spell_cursor < spell_count; ++spell_cursor) {
@@ -246,9 +246,9 @@ void move_falling_spells(void)
             continue;
         }
         if (falling_spell_cursor->y < FALLING_SPELL_COLLISION_LIMIT) {
-            collision_box_b_left = falling_spell_cursor->x;
-            b_box_top = falling_spell_cursor->y;
-            get_sprite_bounds((struct IntRect *)&collision_box_b_left,
+            collision_box_b_left.left = falling_spell_cursor->x;
+            collision_box_b_left.top = falling_spell_cursor->y;
+            get_sprite_bounds(&collision_box_b_left,
                               (void *)sprite_frame_pointer);
             if (rectangles_intersect(&collision_box_a_left, &collision_box_b_left) != 0) {
                 motion_dir = falling_spell_cursor->variant + 1;

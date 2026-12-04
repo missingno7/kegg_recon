@@ -9,10 +9,6 @@
 unsigned char *font_bitmap_data;
 struct TextRenderState text_render_state;
 
-struct FontGlyphMetricOffset {
-    int bitmap_offset;
-    int reserved;
-};
 
 struct FontGlyphMetricOffset *font_glyph_metric_table;
 
@@ -170,7 +166,7 @@ void set_text_clip_rect(int left, int top, int right, int bottom)
     text_render_state.clip_bottom = bottom;
 }
 
-int rectangles_intersect(const struct IntRect *first, const struct IntRect *second)
+int rectangles_intersect(struct IntRect *first, struct IntRect *second)
 {
     if (first->left <= second->right) {
         if (first->top <= second->bottom) {

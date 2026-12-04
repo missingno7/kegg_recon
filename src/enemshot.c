@@ -6,7 +6,7 @@
 #include "game.h"
 typedef unsigned int size_t;
 struct SpriteFrame;
-#define INPUT_FLAGS (player_key_flags)
+
 #define ENEMY_PROJECTILE_CAPTURE_FLAG 0x01
 #define ENEMY_PROJECTILE_FLAG_02 0x02
 #define ENEMY_PROJECTILE_CLEAR_CAPTURE 0xfe
@@ -39,10 +39,10 @@ extern int load_picture_keep(char *filename);
 extern void stop_audio_stream(void);
 extern void spawn_player_shot(unsigned char, int, int, int);
 extern void update_player_shots(void);
-void get_sprite_collision_bounds(int *rect, void *info);
+void get_sprite_collision_bounds(struct IntRect *rect, void *info);
 extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
-void get_sprite_bounds(int *rect, void *info);
-extern int rectangles_intersect(void *, void *);
+void get_sprite_bounds(struct IntRect *rect, void *info);
+extern int rectangles_intersect(struct IntRect *, struct IntRect *);
 extern void tick_racket_capture(void);
 extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
@@ -89,11 +89,11 @@ extern int level_art_base;
 extern unsigned char *enemy_picture;
 extern int n_read;
 extern int player_shot_total;
-extern int collision_box_a_left[];
+extern struct IntRect collision_box_a_left;
 extern int collision_box_a_top;
-extern int collision_box_b_left[];
+extern struct IntRect collision_box_b_left;
 extern int b_box_top;
-extern int sprite_rect_c_left[];
+extern struct IntRect sprite_rect_c_left;
 extern int collision_box_c_top;
 extern int collision_box_c_right;
 extern int collision_rect_c_bottom;
@@ -113,7 +113,7 @@ extern unsigned short mouse_btn;
 extern struct AudioRequest level_audio_requests[];
 extern char *main_screen_data_filename;
 extern struct GameBall *current_ball_pointer;
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern int work_value;
 extern int temp;
 extern int frames;
@@ -134,7 +134,7 @@ extern struct SpriteFrame racket_spell_animation_frames[];
 extern struct SpriteFrame spell_impact_animation_frames[];
 extern int sprite_frame_pointer;
 extern struct PlayerShot player_shot_records[];
-extern unsigned char brick_code_map[];
+extern struct BrickCell brick_code_map[288];
 extern unsigned current_brick_code;
 extern int portal_start_x;
 extern int portal_y_source;
@@ -210,7 +210,7 @@ extern void query_mouse_sensitivity(void);
 extern void restore_mouse_driver_sensitivity(void);
 void adjust(void);
 void set_page(void);
-extern unsigned char open_brick_x_by_row[];
+extern int open_brick_x_by_row[175];
 extern unsigned char read_vga_pixel_entry(int, int);
 extern int enemy_projectile_count;
 extern int projectile_index;
@@ -265,7 +265,7 @@ extern int brick_x_index;
 extern int brick_y_index;
 extern int collision_box_b_right;
 extern int collision_rect_b_bottom;
-extern int collision_box_d_left[];
+extern struct IntRect collision_box_d_left;
 extern int sprite_bounds_d_top;
 extern short vertical_mouse_frame_2;
 extern short mouse_y_sample_1;
@@ -325,12 +325,12 @@ move_existing_projectiles:;
 
 void move_enemy_projectiles(void)
 {
-    collision_box_a_left[0] = racket_object->x;
-    collision_box_a_top = racket_object->y;
-    get_sprite_collision_bounds(collision_box_a_left, racket_object->sprite_pointer);
-    collision_box_b_left[0] = racket_object->previous_x_snapshot;
-    b_box_top = racket_object->y;
-    get_sprite_collision_bounds(collision_box_b_left, game_art_base + 0x7536);
+    collision_box_a_left.left = racket_object->x;
+    collision_box_a_left.top = racket_object->y;
+    get_sprite_collision_bounds(&collision_box_a_left, racket_object->sprite_pointer);
+    collision_box_b_left.left = racket_object->previous_x_snapshot;
+    collision_box_b_left.top = racket_object->y;
+    get_sprite_collision_bounds(&collision_box_b_left, game_art_base + 0x7536);
     moving_target_cursor = moving_target_records;
     for (moving_target_number = 0; moving_target_number < moving_target_count; ++moving_target_number) {
         moving_target_cursor->x += moving_target_cursor->velocity_x;
@@ -347,21 +347,21 @@ void move_enemy_projectiles(void)
             }
         }
         moving_target_cursor->sprite_info = enemy_picture + next_packed_table_value(&moving_target_cursor->animation_ticks, &moving_target_cursor->animation_sequence);
-        sprite_rect_c_left[0] = moving_target_cursor->x;
-        collision_box_c_top = moving_target_cursor->y;
-        get_sprite_bounds(sprite_rect_c_left, moving_target_cursor->sprite_info);
+        sprite_rect_c_left.left = moving_target_cursor->x;
+        sprite_rect_c_left.top = moving_target_cursor->y;
+        get_sprite_bounds(&sprite_rect_c_left, moving_target_cursor->sprite_info);
         if (!(moving_target_cursor->flags & ENEMY_PROJECTILE_FLAG_02) || moving_target_cursor->hit_points > 0) {
-            if (sprite_rect_c_left[0] <= 0x10) {
+            if (sprite_rect_c_left.left <= 0x10) {
                 if (moving_target_cursor->velocity_x < 0) {
                     moving_target_cursor->velocity_x = -moving_target_cursor->velocity_x;
                 }
             }
-            if (collision_box_c_right >= 0x130) {
+            if (sprite_rect_c_left.right >= 0x130) {
                 if (moving_target_cursor->velocity_x > 0) {
                     moving_target_cursor->velocity_x = -moving_target_cursor->velocity_x;
                 }
             }
-            if (collision_box_c_top <= 0x18) {
+            if (sprite_rect_c_left.top <= 0x18) {
                 if (moving_target_cursor->velocity_y < 0) {
                     moving_target_cursor->velocity_y = -moving_target_cursor->velocity_y;
                 }
@@ -371,12 +371,12 @@ void move_enemy_projectiles(void)
             } else {
                 scratch = 0xc8;
             }
-            if (collision_rect_c_bottom >= scratch) {
+            if (sprite_rect_c_left.bottom >= scratch) {
                 if (moving_target_cursor->velocity_y > 0) {
                     moving_target_cursor->velocity_y = -moving_target_cursor->velocity_y;
                 }
             }
-            if (rectangles_intersect(collision_box_a_left, sprite_rect_c_left)) {
+            if (rectangles_intersect(&collision_box_a_left, &sprite_rect_c_left)) {
                 if (moving_target_cursor->flags & ENEMY_PROJECTILE_CAPTURE_FLAG) {
                     if (!(INPUT_FLAGS->control_flags & CONTROL_TIMED_EFFECT)) {
                         tick_racket_capture();
@@ -387,11 +387,11 @@ void move_enemy_projectiles(void)
             } else {
 check_racket_shield_collision:;
                 if (!(INPUT_FLAGS->spell_flags & SPELL_OVERLAY_ACTIVE)) goto draw_surviving_projectile; /* Without the shield, the bolt keeps flying. */
-                if (!rectangles_intersect(collision_box_b_left, sprite_rect_c_left)) goto draw_surviving_projectile; /* A shield miss leaves the bolt in flight. */
+                if (!rectangles_intersect(&collision_box_b_left, &sprite_rect_c_left)) goto draw_surviving_projectile; /* A shield miss leaves the bolt in flight. */
             }
         }
 remove_hit_projectile:;
-        spawn_animated_sprite((sprite_rect_c_left[0] + collision_box_c_right) >> 1, ((collision_box_c_top + collision_rect_c_bottom) + 0xa) >> 1, moving_target_cursor->velocity_x, moving_target_cursor->velocity_y, (int)enemy_picture, collision_animation_frames, 1);
+        spawn_animated_sprite((sprite_rect_c_left.left + sprite_rect_c_left.right) >> 1, ((sprite_rect_c_left.top + sprite_rect_c_left.bottom) + 0xa) >> 1, moving_target_cursor->velocity_x, moving_target_cursor->velocity_y, (int)enemy_picture, collision_animation_frames, 1);
         remove_enemy_projectile();
         continue;
 draw_surviving_projectile:;

@@ -364,7 +364,7 @@ This catalogue covers the shared records normalized in worker fu's pre-freeze ty
 `python tools/decls.py --conflicts` lists globals whose declarations differ between files. The type pass (worker
 tp, build/workers/tp/PLAN.md, gate PASS) retyped data-flow clusters together - globals with the parameters,
 returns, locals and fields their values flow through - which took the count from 196 to 70 and the casts from 446
-to 307 without adding a cast anywhere. Rules it established (PROVEN by unit checks / bsscheck):
+to 307 without adding a cast anywhere (round 3 below: 55 and 303). Rules it established (PROVEN by unit checks / bsscheck):
 - A definer's _BSS size class and array-ness are fixed by the layout (`int codeok` in sprbound.c cannot become
   `unsigned char`); same-size swaps (int <-> pointer <-> 4-byte struct, equal-size arrays) are free.
 - _DATA blobs may be re-expressed only with identical bytes; a blob that is not a whole number of records, or a
@@ -378,8 +378,26 @@ main.c, `codeok` (int definer, byte users). Layout-pinned blobs with one user vi
 `sprite_removal_index`, `sprite_frame_offset_scratch`, `level_audio_requests`, the score table split over game.c
 definitions, the 22-byte interrupt record heads (`key_irq`, `sndirq`, `scbctx`, `tmr_rec`; users view
 `struct InterruptState`), the keypad bound scalars. Frozen timer.c/picture.c keep their own declarations.
-Still open: the IntRect overlay globals (`collision_box_*`), the level-data blobs in anim.c/game.c, the sound IRQ
-scalars, moving array-bound #defines into headers.
+Round 3 (workers rect, blob, hdr; 70 -> 55 conflicts, casts 307 -> 303, all units EXACT, image IDENTICAL):
+- The four rectangle globals (`collision_box_a/b/d_left`, `sprite_rect_c_left`) are `struct IntRect` in every user,
+  which reads `.left/.top/.right/.bottom` instead of the neighbouring scalar globals; `rectangles_intersect`,
+  `get_sprite_bounds` and `get_sprite_collision_bounds` take `struct IntRect *` everywhere. The definers in
+  scrdump.c stay separate `int` scalars (layout); the scalar names keep their (now unused) extern declarations
+  because declarations cannot be removed without moving _BSS.
+- `monster_font_glyph_metrics` is a `struct FontGlyphMetricOffset[256]` and `brick_sprite_offsets_first/remaining`
+  are `struct SpriteFrame` arrays, with identical _DATA bytes (PROVEN). The second glyph field is named `reserved`:
+  nothing reads it (1 for absent glyphs, 0 for present ones).
+- Kept as byte/short/int definers with one user view, because they are not a whole number of records (PROVEN by
+  size): `bonus_stage_brick_counts` (63 bytes read as int[]), `level_prompt_fallback_tracks` (38 bytes) and
+  `main_menu_return_transition_tracks` (92 bytes) viewed as `struct TransitionTrack[]`, `level_audio_requests`
+  (1761 bytes).
+- Array bounds `MAX_GAME_BALLS` (game.h), `VIDEO_MODE_COUNT`, `VGA_REGISTER_PRESET_COUNT` (vga.h), `union
+  KeyboardHookFlags` (hw.h) and `struct FontGlyphMetricOffset` (gfx.h) are shared; menu.c's ten local typedef
+  aliases are gone. play.c keeps its unused `typedef struct BobFrameMetrics BobFrameMetrics;`: a typedef is a
+  symbol-table entry, and removing it moves `_BSS` (`open_brick_x_by_row` +0x360 -> +0x364) with identical code.
+Still open: the sound IRQ scalars (`sound_*_irq_line`, `*_mapping_state`, `*_mapped_address`, `picvec`, ...), which
+are the tails of the 57-byte interrupt records defined as separate globals; reading them as record fields would
+change the symbol a reader sees and is not attempted.
 
 ## Deliberately separate same-size records
 

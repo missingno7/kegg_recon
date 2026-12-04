@@ -73,7 +73,7 @@ extern char *monster_sprite_filename;
 extern char *monster_anim_fname;
 extern char *main_screen_data_filename;
 extern struct GameBall *current_ball_pointer;
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern int work_value;
 extern int temp;
 extern int frames;
@@ -111,7 +111,7 @@ extern struct SpriteFrame racket_spell_animation_frames[];
 extern struct SpriteFrame spell_impact_animation_frames[];
 extern unsigned char *sprite_frame_pointer;
 extern struct PlayerShot player_shot_records[];
-extern struct BrickCell brick_code_map[];
+extern struct BrickCell brick_code_map[288];
 extern unsigned current_brick_code;
 extern int portal_start_x;
 extern int portal_y_source;
@@ -120,9 +120,9 @@ extern int portal_destination_y;
 extern struct BrickCell *cell_cursor;
 extern struct PlayerShot *player_shot_cursor;
 extern int player_shot_index;
-extern int collision_box_b_left;
+extern struct IntRect collision_box_b_left;
 extern int b_box_top;
-extern int collision_box_a_left;
+extern struct IntRect collision_box_a_left;
 extern int collision_box_a_top;
 extern int sprite_rect_a_right;
 extern int sprite_bounds_a_bottom;
@@ -130,9 +130,9 @@ extern void process_brick_hit(int, int, int, int);
 extern void draw_level_tile_on_pages(int, int, int);
 extern void queue_timed_level_change(int, int);
 extern void remove_player_shot(void);
-extern void get_sprite_bounds(void *, void *);
-extern void get_sprite_collision_bounds(void *, void *);
-extern int rectangles_intersect(void *, void *);
+extern void get_sprite_bounds(struct IntRect *, void *);
+extern void get_sprite_collision_bounds(struct IntRect *, void *);
+extern int rectangles_intersect(struct IntRect *, struct IntRect *);
 extern void play_audio_request_at(int, int);
 void *memcpy(void *, const void *, size_t);
 
@@ -210,23 +210,23 @@ void update_player_shots(void)
     for (player_shot_index = 0; player_shot_index < player_shot_total; ++player_shot_index) {
         player_shot_cursor->y += player_shot_cursor->vertical_speed;
         sprite_frame_pointer = player_shot_cursor->sprite_offset;
-        collision_box_a_left = player_shot_cursor->x;
-        collision_box_a_top = player_shot_cursor->y;
+        collision_box_a_left.left = player_shot_cursor->x;
+        collision_box_a_left.top = player_shot_cursor->y;
         get_sprite_bounds(&collision_box_a_left, sprite_frame_pointer);
-            if (sprite_rect_a_right > PLAYER_SHOT_OUTSIDE_RIGHT_EDGE || collision_box_a_left < 0 || sprite_bounds_a_bottom > PLAYER_SHOT_OUTSIDE_BOTTOM_EDGE || collision_box_a_top < PLAYFIELD_TOP_EDGE) {
+            if (collision_box_a_left.right > PLAYER_SHOT_OUTSIDE_RIGHT_EDGE || collision_box_a_left.left < 0 || collision_box_a_left.bottom > PLAYER_SHOT_OUTSIDE_BOTTOM_EDGE || collision_box_a_left.top < PLAYFIELD_TOP_EDGE) {
             if ((player_shot_cursor->flags & PLAYER_SHOT_KIND_MASK) == PLAYER_SHOT_KIND_EXPLOSIVE) {
-                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)enemy_picture, collision_animation_frames, 1);
+                spawn_animated_sprite((collision_box_a_left.left + collision_box_a_left.right) >> 1, (collision_box_a_left.top + collision_box_a_left.bottom) >> 1, 0, 0, (int)enemy_picture, collision_animation_frames, 1);
                 submit_audio_request(0x57);
             } else {
-                spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, 0x18, 0, 0, (int)spell_art_base, spell_impact_animation_frames, 1);
+                spawn_animated_sprite((collision_box_a_left.left + collision_box_a_left.right) >> 1, 0x18, 0, 0, (int)spell_art_base, spell_impact_animation_frames, 1);
             }
             remove_player_shot();
             continue;
         }
         moving_target_cursor = moving_target_records;
         for (moving_target_number = 0; moving_target_number < moving_target_count; ++moving_target_number) {
-            collision_box_b_left = moving_target_cursor->x;
-            b_box_top = moving_target_cursor->y;
+            collision_box_b_left.left = moving_target_cursor->x;
+            collision_box_b_left.top = moving_target_cursor->y;
             get_sprite_collision_bounds(&collision_box_b_left, moving_target_cursor->sprite_info);
             if (rectangles_intersect(&collision_box_a_left, &collision_box_b_left)) {
                 moving_target_cursor->flags |= ENEMY_PROJECTILE_HIT_BY_SHOT_FLAG;
@@ -241,7 +241,7 @@ void update_player_shots(void)
                     moving_target_cursor->velocity_y += player_shot_cursor->vertical_speed >> 1;
                 }
                 if ((player_shot_cursor->flags & PLAYER_SHOT_KIND_MASK) != PLAYER_SHOT_KIND_EXPLOSIVE) {
-                    spawn_animated_sprite((collision_box_a_left + sprite_rect_a_right) >> 1, (collision_box_a_top + sprite_bounds_a_bottom) >> 1, 0, 0, (int)spell_art_base, racket_spell_animation_frames, 1);
+                    spawn_animated_sprite((collision_box_a_left.left + collision_box_a_left.right) >> 1, (collision_box_a_left.top + collision_box_a_left.bottom) >> 1, 0, 0, (int)spell_art_base, racket_spell_animation_frames, 1);
                     remove_player_shot();
                     goto next_player_shot; /* Move on after the collision consumes this shot. */
                 }
@@ -249,12 +249,12 @@ void update_player_shots(void)
             moving_target_cursor++;
         }
         tile_hit = 0;
-        row_y = (collision_box_a_top + sprite_bounds_a_bottom) >> 1;
+        row_y = (collision_box_a_left.top + collision_box_a_left.bottom) >> 1;
         if (row_y >= BRICK_FIELD_TOP && row_y <= BRICK_FIELD_BOTTOM) {
-            if (sprite_rect_a_right < BRICK_TILE_WIDTH || collision_box_a_left > BRICK_FIELD_RIGHT_EDGE) goto queue_player_shot_draw; /* Keep the shot visible outside the brick area. */
+            if (collision_box_a_left.right < BRICK_TILE_WIDTH || collision_box_a_left.left > BRICK_FIELD_RIGHT_EDGE) goto queue_player_shot_draw; /* Keep the shot visible outside the brick area. */
             cell_cursor = brick_code_map;
-            first_column = (collision_box_a_left - BRICK_TILE_WIDTH) >> BRICK_COLUMN_SHIFT;
-            last_column = (sprite_rect_a_right - BRICK_TILE_WIDTH) >> BRICK_COLUMN_SHIFT;
+            first_column = (collision_box_a_left.left - BRICK_TILE_WIDTH) >> BRICK_COLUMN_SHIFT;
+            last_column = (collision_box_a_left.right - BRICK_TILE_WIDTH) >> BRICK_COLUMN_SHIFT;
             row_offset = ((row_y - BRICK_FIELD_TOP) >> BRICK_ROW_SHIFT) * BRICK_COLUMNS_PER_ROW;
             if (first_column < 0) {
                 first_column = 0;

@@ -2,6 +2,8 @@
 #ifndef GAME_H
 #define GAME_H
 
+#define MAX_GAME_BALLS 25
+#define INPUT_FLAGS (player_key_flags)
 #define BRICK_FIELD_BOTTOM 0x98
 #define CONTROL_GUARD_ANIMATION 0x40
 #define CONTROL_TIMED_EFFECT 0x08

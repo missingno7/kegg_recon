@@ -9,6 +9,8 @@
 #define PIC_MASTER_COMMAND_PORT 0x20
 #define PIC_SLAVE_COMMAND_PORT 0xa0
 
+struct DpmiInterruptContext { short state; unsigned char saved_registers[20]; };
+
 struct InterruptState {
     short status;
     short state_saved;
@@ -30,6 +32,11 @@ struct InterruptState {
     int allocated_base;
     unsigned int dpmi_memory_handle;
     char *mapped_address;
+};
+
+union KeyboardHookFlags {
+    unsigned short word;
+    unsigned char bytes[2];
 };
 
 union KeyboardKeyBitmap {

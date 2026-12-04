@@ -11,7 +11,7 @@ extern void fill_clipped_vga_rectangle(int page, int left, int top, int right, i
 extern void write_vga_pixel_entry(int x, int y, int color);
 extern unsigned char read_vga_pixel_entry(short, short);
 /* Unused neighboring renderer-state imports retained from the original unit. */
-extern int font_glyph_metric_table;
+extern struct FontGlyphMetricOffset *font_glyph_metric_table;
 extern unsigned char *font_bitmap_data;
 extern struct TextRenderState text_render_state;
 extern void subdivide_heightfield();

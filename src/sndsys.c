@@ -23,7 +23,7 @@ extern void release_sound_system(void);
 void prepare_sound_system(void);
 extern unsigned char sound_callback_interrupt_number;
 extern unsigned char sound_callback_irq_line;
-struct DpmiInterruptContext { short state; unsigned char saved_registers[20]; };
+
 extern struct InterruptState scbctx;
 extern int sound_callback_allocation_size;
 extern char *next_screenshot_filename;

@@ -1,3 +1,4 @@
+#include "hw.h"
 #include "gfx.h"
 extern struct BobFrameMetrics *sprite_metadata;
 extern short x_delta;
@@ -27,7 +28,7 @@ extern unsigned char front_page_bufs[];
 extern unsigned char back_page_queue[];
 extern struct SpriteDrawCommand sprite_commands[];
 extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
-extern short hook_flags_word;
+extern union KeyboardHookFlags hook_flags_word;
 extern short space_pressed;
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
@@ -99,7 +100,7 @@ void set_page(void)
 void await_input(int frame_limit)
 {
     space_pressed = 0;
-    hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
+    hook_flags_word.word = (hook_flags_word.word & 0xfffe) & 0xfffd;
     do {
         wait_for_tick(3);
         retrace_tick_count = 0;

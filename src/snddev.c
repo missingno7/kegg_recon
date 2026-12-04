@@ -14,7 +14,7 @@
 extern short sound_blaster_detected;
 extern unsigned char sound_blaster_irq;
 extern unsigned char sound_blaster_dma_channel;
-struct DpmiInterruptContext { short state; unsigned char saved_registers[20]; };
+
 extern struct InterruptState scbctx;
 extern short sound_blaster_base_port;
 extern int load_protracker_module(int, int, int, int, int);

@@ -4,7 +4,7 @@
 #include "sound.h"
 #include "game.h"
 typedef struct { unsigned unused_0 : 1, unused_1 : 1, effect_blink : 1; } PlayerInputFlashFlags;
-#define INPUT_FLAGS (player_key_flags)
+
 #define CONTROL_RELEASE_ANIMATION 0x01
 #define CONTROL_MOVE_ANIMATION 0x02
 #define CONTROL_BODY_HIDDEN 0x04
@@ -50,7 +50,7 @@ extern struct GameBall *current_ball_pointer;
 extern int spell_cursor;
 extern int spell_count;
 extern struct FallingSpell falling_spells[];
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern unsigned char *palette_base;
 extern struct PlayerInputFlags *player_key_flags;
 extern struct Racket *racket_object;
@@ -122,10 +122,10 @@ extern int moving_target_number;
 extern int moving_target_count;
 extern struct EnemyProjectile *moving_target_cursor;
 extern struct EnemyProjectile moving_target_records[];
-extern void get_sprite_collision_bounds(int *, int);
+extern void get_sprite_collision_bounds(struct IntRect *, void *);
 extern int next_packed_table_value(int *remaining, struct SpriteFrame **cursor);
-extern void get_sprite_bounds(int *, int);
-extern int rectangles_intersect(int *, int *);
+extern void get_sprite_bounds(struct IntRect *, int);
+extern int rectangles_intersect(struct IntRect *, struct IntRect *);
 extern void tick_racket_capture(void);
 extern void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
 extern void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
@@ -133,11 +133,11 @@ extern int next_random_value(void);
 extern void spawn_enemy_projectile(int, int, int, int);
 extern void move_enemy_projectiles(void);
 extern unsigned char *file_mark;
-extern int collision_box_a_left;
+extern struct IntRect collision_box_a_left;
 extern int collision_box_a_top;
-extern int collision_box_b_left;
+extern struct IntRect collision_box_b_left;
 extern int b_box_top;
-extern int sprite_rect_c_left;
+extern struct IntRect sprite_rect_c_left;
 extern int collision_box_c_top;
 extern int collision_box_c_right;
 extern int collision_rect_c_bottom;

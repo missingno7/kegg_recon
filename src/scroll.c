@@ -20,9 +20,9 @@ extern void restore_bios(void);
 void save_bios(void);
 extern struct InterruptState tmr_rec;
 
-extern struct VideoModeInfo video_mode_table[];
+extern struct VideoModeInfo video_mode_table[VIDEO_MODE_COUNT];
 
-extern struct VgaRegisterPreset vga_register_presets[];
+extern struct VgaRegisterPreset vga_register_presets[VGA_REGISTER_PRESET_COUNT];
 
 extern int clear_video_bytes_entry(int, int);
 extern void set_vga_memory_layout(int);
@@ -133,8 +133,8 @@ void set_vga_display_start(int offset);
 extern short video_restore_registered;
 extern short bios_video_mode_saved;
 extern short vga_register_state_saved;
-extern struct VideoModeInfo video_mode_table[16];
-extern struct VgaRegisterPreset vga_register_presets[14];
+extern struct VideoModeInfo video_mode_table[VIDEO_MODE_COUNT];
+extern struct VgaRegisterPreset vga_register_presets[VGA_REGISTER_PRESET_COUNT];
 extern short video_state_word_a;
 extern int palette_fade_first_index;
 extern int palette_fade_end_index;

@@ -36,34 +36,6 @@ int high_score_checksum_byte;
 #define SCAN_CODE_ESCAPE 0x01
 #define SCAN_CODE_SPACE 0x39
 
-typedef struct GlyphRecord GlyphRecord;
-
-#pragma pack(1)
-typedef struct GameBall GameBall;
-#pragma pack()
-
-typedef struct Racket Racket;
-
-typedef struct GameProgressState GameProgressState;
-
-typedef struct PlayerInputFlags PlayerInputFlags;
-
-#pragma pack(1)
-typedef struct TimedLevelChange TimedLevelChange;
-#pragma pack()
-
-typedef struct DisplayModeInfo DisplayModeInfo;
-
-typedef struct TextRenderState TextRenderState;
-
-#pragma pack(1)
-typedef struct SpriteDrawCommand SpriteDrawCommand;
-
-typedef struct HighScoreRecord HighScoreRecord;
-#pragma pack()
-
-struct FontGlyphMetricOffset { int bitmap_offset; int reserved; };
-
 extern struct InterruptState sndirq;
 extern struct InterruptState key_irq;
 extern struct InterruptState tmr_rec;
@@ -89,7 +61,7 @@ extern int palette_fade_first_index;
 extern int palette_fade_end_index;
 extern short drawpage;
 extern short page2;
-extern short hook_flags_word;
+extern union KeyboardHookFlags hook_flags_word;
 extern short space_pressed;
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
@@ -108,7 +80,7 @@ extern int palette_cycle_delay;
 extern int palette_entries;
 extern int menu_result;
 extern int pic_of;
-extern DisplayModeInfo vga_state;
+extern struct DisplayModeInfo vga_state;
 extern unsigned char current_scan_code;
 extern unsigned char prior_key_ascii;
 extern unsigned char keyboard_scan_byte;
@@ -210,7 +182,7 @@ extern int spell_art_base;
 extern unsigned char *enemy_picture;
 extern unsigned char *monster_art;
 extern int player_shot_total;
-extern HighScoreRecord high_score_records[];
+extern struct HighScoreRecord high_score_records[];
 extern unsigned high_score_values;
 extern char *hall_of_fame_text;
 extern int result;
@@ -273,7 +245,7 @@ extern unsigned char *fill_sprite_data;
 void load_shared_game_assets(void);
 void render_image_with_options(int display_state, int color_depth, unsigned char *render_arg1, int render_arg2, int render_arg3);
 extern struct TransitionTrack *transition_track_data;
-extern int main_menu_return_transition_tracks;
+extern struct TransitionTrack main_menu_return_transition_tracks[];
 void load_return_screen_assets(void);
 void prepare_game_asset_read(void);
 void await_input(int);
@@ -301,10 +273,10 @@ extern int portal_destination_y;
 extern int sprite_metadata;
 extern int bonus_stage_enemy_intervals[];
 extern int bonus_stage_brick_counts[];
-extern unsigned char brick_code_map;
+extern struct BrickCell brick_code_map[288];
 extern unsigned char spell_slots[];
 extern unsigned char brick_code_mapping[];
-extern unsigned char brick_sprite_offsets_first[];
+extern struct SpriteFrame brick_sprite_offsets_first[1];
 void mov_mem(int, int, int);
 void draw_bob_sprite(int, int, int);
 extern int tick;
@@ -312,23 +284,23 @@ void init_stage_palette(void);
 void advance_tracks(void);
 void queue_draws(void);
 extern int sprite_base;
-extern int level_palette_transition_tracks;
+extern struct TransitionTrack level_palette_transition_tracks[12];
 extern int path_count;
 extern unsigned char *palette_base;
 void init_tracks(void);
 void write_vga_palette(void *palette_bytes);
-extern int level_number_transition_tracks_a;
-extern int level_prompt_fallback_tracks;
+extern struct TransitionTrack level_number_transition_tracks_a[6];
+extern struct TransitionTrack level_prompt_fallback_tracks[];
 void write_level_number_glyphs(void);
-extern Racket *racket_object;
+extern struct Racket *racket_object;
 void prep_level(void);
 void move_mouse_to(int, int);
-extern char monster_font_glyph_metrics[];
+extern struct FontGlyphMetricOffset monster_font_glyph_metrics[256];
 void draw_zero_padded_number(int, int, int, int, int);
 extern int next_extra_life_score;
 void submit_audio_request(int);
 extern int frames;
-extern char brick_sprite_offsets_remaining[];
+extern struct SpriteFrame brick_sprite_offsets_remaining[257];
 void copy_tile_to_page(int, int);
 void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
 void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
@@ -1280,7 +1252,7 @@ struct DigitSpriteRecord level_digit_sprite_records[10] = {
     {22124, 0},
 };
 
-GlyphRecord glyph_metrics_198[198] = {
+struct GlyphRecord glyph_metrics_198[198] = {
     {2, 1},
     {2, 1},
     {2, 1},
@@ -1542,7 +1514,7 @@ extern int run_level(void);
 extern int sprite_instance_count;
 extern struct PlayerInputFlags player_key_flag_storage;
 extern int enemy_cursor;
-extern GameBall *current_ball_pointer;
+extern struct GameBall *current_ball_pointer;
 extern int motion_dir;
 extern int moving_target_count;
 extern int enemy_timer;
@@ -1641,7 +1613,7 @@ void prep_menu_background(void) {
 
 void wait_menu_select(void)
 {
-    hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
+    hook_flags_word.word = (hook_flags_word.word & 0xfffe) & 0xfffd;
     space_pressed = 0;
     do {
         do {
@@ -1735,7 +1707,7 @@ void show_high_score_screen(void)
         palette_entries = 0x1c0;
         apply_palette_gradients(order_info_palette_gradient, screen_palette_buffer);
         set_page();
-        hook_flags_word = (((hook_flags_word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
+        hook_flags_word.word = (((hook_flags_word.word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
         menu_result = 0;
         space_pressed = 0;
         set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
@@ -1833,7 +1805,7 @@ void draw_title_screen(void)
 
 void run_title_screen_loop(void)
 {
-    hook_flags_word = (((hook_flags_word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
+    hook_flags_word.word = (((hook_flags_word.word & 0xfffe) & 0xfffd) & 0xfffb) & 0xff7f;
     menu_result = 0;
     space_pressed = 0;
     set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
@@ -2181,8 +2153,8 @@ void enter_high_score_name(void)
 void wait_for_key_or_click(void)
 {
     space_pressed = 0;
-    hook_flags_word &= 0xfffc;
-    hook_flags_word |= 4;
+    hook_flags_word.word &= 0xfffc;
+    hook_flags_word.word |= 4;
     show_page();
     update_mouse();
     do {
@@ -2195,7 +2167,7 @@ void wait_for_key_or_click(void)
 
 void save_high_score_table(void)
 {
-    HighScoreRecord saved_records[HIGH_SCORE_VISIBLE_ROWS];
+    struct HighScoreRecord saved_records[HIGH_SCORE_VISIBLE_ROWS];
     for (temp = 0; temp < HIGH_SCORE_VISIBLE_ROWS; ++temp)
         saved_records[temp] = high_score_records[temp];
     validate_high_score_records();
@@ -2415,9 +2387,9 @@ void return_to_main_menu(void)
     file_buf_ptr = file_error_state;
     load_return_screen_assets();
     queue_audio(sfx_data_ptr, n_read, 0x1f40, -1);
-    transition_track_data = (struct TransitionTrack *)&main_menu_return_transition_tracks;
+    transition_track_data = main_menu_return_transition_tracks;
     prepare_game_asset_read();
-    hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
+    hook_flags_word.word = (hook_flags_word.word & 0xfffe) & 0xfffd;
     await_input(0x8ca);
     stop_audio_stream();
 }

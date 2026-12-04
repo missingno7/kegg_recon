@@ -1,3 +1,4 @@
+#include "hw.h"
 #include "vga.h"
 #include "gfx.h"
 #include "sound.h"
@@ -21,7 +22,7 @@ extern struct DigitSpriteRecord level_digit_sprite_records[];
 extern short image_color_depth;
 extern short drawpage;
 extern short page2;
-extern short hook_flags_word;
+extern union KeyboardHookFlags hook_flags_word;
 extern short space_pressed;
 extern unsigned short mouse_btn;
 extern unsigned short mouse_btn_old;
@@ -36,10 +37,6 @@ extern void refresh_video_pages(unsigned char *palette_bytes);
 extern void set_page(void);
 /* Address-named timing/phase helper; observed callers here pass 0 or 1. */
 extern void wait_for_tick(short ticks);
-struct FontGlyphMetricOffset {
-    int bitmap_offset;
-    int reserved;
-};
 extern void configure_text_renderer(struct FontGlyphMetricOffset *, unsigned char *, char, int, int);
 extern void set_text_clip_rect(int, int, int, int);
 extern void set_image_pages(struct SpriteDrawCommand *sprite_update_list, int record_limit, short color_depth, unsigned char *front_page_buffer, unsigned char *back_page_buffer);
@@ -80,10 +77,10 @@ extern int portal_destination_y;
 extern int sprite_metadata;
 extern int bonus_stage_enemy_intervals[];
 extern int bonus_stage_brick_counts[];
-extern struct BrickCell brick_code_map[];
+extern struct BrickCell brick_code_map[288];
 extern unsigned char spell_slots[];
 extern unsigned char brick_code_mapping[];
-extern struct SpriteFrame brick_sprite_offsets_first[];
+extern struct SpriteFrame brick_sprite_offsets_first[1];
 /* Asset reader: these calls pass source offset, destination address and byte count. */
 void mov_mem(const void *, void *, int);
 void draw_bob_sprite(int, int, int);
@@ -92,23 +89,23 @@ void init_stage_palette(void);
 void advance_tracks(void);
 void queue_draws(void);
 extern int sprite_base;
-extern struct TransitionTrack level_palette_transition_tracks[];
+extern struct TransitionTrack level_palette_transition_tracks[12];
 extern int path_count;
 extern unsigned char *palette_base;
 void init_tracks(void);
 void write_vga_palette(void *palette_bytes);
-extern struct TransitionTrack level_number_transition_tracks_a[];
-extern int level_prompt_fallback_tracks;
+extern struct TransitionTrack level_number_transition_tracks_a[6];
+extern struct TransitionTrack level_prompt_fallback_tracks[];
 void write_level_number_glyphs(void);
 extern struct Racket *racket_object;
 void prep_level(void);
 void move_mouse_to(int, int);
-extern struct FontGlyphMetricOffset monster_font_glyph_metrics[];
+extern struct FontGlyphMetricOffset monster_font_glyph_metrics[256];
 void draw_zero_padded_number(int, int, int, int, int);
 extern int next_extra_life_score;
 void submit_audio_request(int);
 extern int frames;
-extern struct SpriteFrame brick_sprite_offsets_remaining[];
+extern struct SpriteFrame brick_sprite_offsets_remaining[257];
 void copy_tile_to_page(int, int);
 void spawn_animated_sprite(int x, int y, int velocity_x, int velocity_y, int sprite_bank, struct SpriteFrame *first_frame, int animation_flags);
 void spawn_falling_spell(unsigned char spell_id, unsigned char variant, int x, int y);
@@ -210,7 +207,7 @@ int wait_level(void)
     int level_wait_result;
 
     init_stage_palette();
-    hook_flags_word = (hook_flags_word & 0xfffe) & 0xfffd;
+    hook_flags_word.word = (hook_flags_word.word & 0xfffe) & 0xfffd;
     space_pressed = 0;
     set_image_pages(sprite_commands, 0x100, 4, front_page_bufs, back_page_queue);
     while (1) {
@@ -261,7 +258,7 @@ void entry_prompt(void)
     write_level_number_glyphs();
     await_input(0x78);
     if (tick == LEVEL_PROMPT_TIMEOUT_TICKS) {
-        transition_track_data = (struct TransitionTrack *)&level_prompt_fallback_tracks;
+        transition_track_data = level_prompt_fallback_tracks;
         write_level_number_glyphs();
         if (image_buffer_error_code != 0)
             fatal_exit(image_buffer_error_code, 0);

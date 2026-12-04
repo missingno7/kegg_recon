@@ -2,7 +2,7 @@
 #include "game.h"
 extern int temp;
 extern struct BrickCell *cell_cursor;
-extern struct BrickCell brick_code_map[];
+extern struct BrickCell brick_code_map[288];
 extern unsigned char brick_code_mapping[];
 void draw_level_tile_on_pages(int column, int cell_index, int tile_id);
 extern int timed_change_count;

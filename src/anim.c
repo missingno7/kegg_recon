@@ -34,7 +34,7 @@ extern int current_ball_count;
 extern int game_ball_slot;
 extern struct AuxiliaryProjectile *bolt_cursor;
 extern struct GameBall *current_ball_pointer;
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern void move_auxiliary_projectiles(void);
 extern void draw_animated_sprites(void);
 extern void update_game_balls(void);
@@ -67,7 +67,7 @@ void spawn_game_ball(int x, int y);
 extern int sprite_frame_pointer;
 extern struct PlayerInputFlags *player_key_flags;
 extern struct Racket *racket_object;
-extern int collision_box_a_left;
+extern struct IntRect collision_box_a_left;
 struct AnimatedSprite sprite_animations[50];
 struct TimedLevelChange timed_change_records[288];
 unsigned char *vga_buffer_base;
@@ -79,7 +79,7 @@ int timed_event_cursor;
 
 extern int collision_box_a_top;
 extern struct SpriteDrawCommand *image_buffer_cursor;
-extern void get_sprite_bounds(int *, int);
+extern void get_sprite_bounds(struct IntRect *, int);
 void *memcpy(void *, const void *, size_t);
 
 /* _DATA [0x6984,0x739c) */
@@ -290,8 +290,8 @@ void draw_animated_sprites(void)
         }
         sprite_frame_pointer = sprite_current->sprite_bank + sprite_current->current_frame->image_offset;
         if (sprite_current->check_screen_bounds) {
-            collision_box_a_left = sprite_current->x;
-            collision_box_a_top = sprite_current->y;
+            collision_box_a_left.left = sprite_current->x;
+            collision_box_a_left.top = sprite_current->y;
             get_sprite_bounds(&collision_box_a_left, sprite_frame_pointer);
             if (sprite_current->x > SPRITE_CULL_RIGHT_LIMIT || sprite_current->x < -SPRITE_CULL_MARGIN ||
                 sprite_current->y > SPRITE_CULL_BOTTOM_LIMIT || sprite_current->y < -SPRITE_CULL_MARGIN) {

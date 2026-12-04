@@ -3,7 +3,7 @@
 #include "game.h"
 typedef unsigned int size_t;
 void *memmove(void *, const void *, size_t);
-#define MAX_GAME_BALLS 25
+
 #define BALL_FLAG_ATTACHED 0x01
 #define BALL_FLAG_AREA_SPELL 0x02
 #define PLAYER_FLAG_INPUT_LOCK 0x02
@@ -98,7 +98,7 @@ extern struct EnemyProjectile moving_target_records[];
 extern int brick_x_index;
 extern int brick_y_index;
 extern struct SpriteFrame *ptrbuf;
-extern struct BrickCell brick_code_map[];
+extern struct BrickCell brick_code_map[288];
 extern unsigned current_brick_code;
 extern struct EnemyProjectile *moving_target_cursor;
 extern int motion_dir;

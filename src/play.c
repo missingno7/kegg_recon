@@ -1,3 +1,4 @@
+#include "hw.h"
 #include "vga.h"
 #include "gfx.h"
 #include "sound.h"
@@ -58,7 +59,7 @@ extern short page_idx;
 extern short page2;
 extern short src_page;
 extern short dst_page;
-union KeyboardHookFlags { short word; unsigned char bytes[2]; };
+
 extern union KeyboardHookFlags hook_flags_word;
 extern unsigned char *file_error_state;
 extern unsigned char front_page_bufs[];
@@ -148,7 +149,7 @@ extern int current_ball_count;
 extern int game_ball_slot;
 extern struct AnimatedSprite *sprite_current;
 extern struct GameBall *current_ball_pointer;
-extern struct GameBall game_balls[];
+extern struct GameBall game_balls[MAX_GAME_BALLS];
 extern void move_auxiliary_projectiles(void);
 extern void draw_animated_sprites(void);
 int open_brick_x_by_row[175];

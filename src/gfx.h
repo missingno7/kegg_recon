@@ -2,6 +2,8 @@
 #ifndef GFX_H
 #define GFX_H
 
+struct FontGlyphMetricOffset { int bitmap_offset; int reserved; };
+
 struct SpriteFrame {
     unsigned image_offset;
     int duration_or_delta;
