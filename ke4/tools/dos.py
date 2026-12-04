@@ -48,6 +48,56 @@ def dos_image():
     return lemod.LE(path)
 
 
+_TARGET = None
+
+
+def dos_target():
+    """(LE, code bytes, {code offset: fixup target}) of the pinned DOS build, loaded once."""
+    global _TARGET
+    if _TARGET is None:
+        L = dos_image()
+        lefix = {o: t for obj, o, kind, t in L.resolved_fixups() if obj == 1}
+        _TARGET = (L, L.object_bytes(L.objects[0]), lefix)
+    return _TARGET
+
+
+def scan_function(target, m, si, off, size, min_anchor=4):
+    """Hits [(code offset, {name: target})] of one compiled function (module m, segment si, [off, off+size)) in
+    the DOS code object: equal bytes outside fixups, absolute fixups exactly on LE fixups, none under calls,
+    one consistent target per name."""
+    L, code, lefix = target
+    seg = m.segments[si]
+    pat = bytes(seg.data[off:off + size])
+    fix = [f for f in m.fixups if f.seg == si and off <= f.off < off + size]
+    mask = bytearray(b"" * size)
+    for f in fix:
+        for k in range(f.size()):
+            if 0 <= f.off - off + k < size:
+                mask[f.off - off + k] = 0
+    absf = {f.off - off for f in fix if not f.self_rel}
+    relf = {f.off - off for f in fix if f.self_rel}
+    hits = []
+    for h in libscan.find_masked(code, pat, bytes(mask), min_anchor=min_anchor):
+        inside = {o - h for o in lefix if h <= o < h + size}
+        if inside != absf or (relf & inside):
+            continue
+        names, ok = {}, True
+        for f in fix:
+            o = f.off - off
+            name = m.target_name(f)
+            if f.self_rel:
+                tgt = ("code", h + o + 4 + int.from_bytes(code[h + o:h + o + 4], "little", signed=True))
+            else:
+                t = lefix[h + o]
+                addend = int.from_bytes(pat[o:o + 4], "little", signed=True)
+                tgt = (t.get("obj"), t.get("off", 0) - addend)
+            if names.setdefault(name, tgt) != tgt:
+                ok = False
+        if ok:
+            hits.append((h, names))
+    return hits
+
+
 def compile_watcom(src: Path, flags):
     install = manifest()["toolchain_dos"]["install"]
     work = ROOT / "build/ke4/wcc" / uuid.uuid4().hex[:12]
@@ -72,41 +122,7 @@ def find(cand: Path, func: str, flags, verbose=True):
         return {"verdict": "COMPILE-ERROR", "out": r.out}
     mods = omf.parse_object(objdata)
     m, si, off, size = find_function(mods, func)
-    seg = m.segments[si]
-    pat = bytes(seg.data[off:off + size])
-    fix = [f for f in m.fixups if f.seg == si and off <= f.off < off + size]
-    mask = bytearray(b"\x01" * size)
-    for f in fix:
-        for k in range(f.size()):
-            if 0 <= f.off - off + k < size:
-                mask[f.off - off + k] = 0
-    L = dos_image()
-    code = L.object_bytes(L.objects[0])
-    lefix = {}
-    for obj, o, kind, tgt in L.resolved_fixups():
-        if obj == 1:
-            lefix[o] = tgt
-    hits = []
-    for h in libscan.find_masked(code, pat, bytes(mask), min_anchor=4):
-        inside = {o - h for o in lefix if h <= o < h + size}
-        absf = {f.off - off for f in fix if not f.self_rel}
-        relf = {f.off - off for f in fix if f.self_rel}
-        if inside != absf or (relf & inside):
-            continue
-        names, ok = {}, True
-        for f in fix:
-            o = f.off - off
-            name = m.target_name(f)
-            if f.self_rel:
-                tgt = ("code", h + o + 4 + int.from_bytes(code[h + o:h + o + 4], "little", signed=True))
-            else:
-                t = lefix[h + o]
-                addend = int.from_bytes(pat[o:o + 4], "little", signed=True)
-                tgt = (t.get("obj"), t.get("off", 0) - addend)
-            if names.setdefault(name, tgt) != tgt:
-                ok = False
-        if ok:
-            hits.append((h, names))
+    hits = scan_function(dos_target(), m, si, off, size)
     verdict = "FOUND" if len(hits) == 1 else ("AMBIGUOUS" if hits else "ABSENT")
     res = {"verdict": verdict, "func": func, "size": size, "flags": flags,
            "hits": [{"code_off": hex(h), "names": {n: f"{t[0]}:{t[1]:#x}" for n, t in nm.items()}}

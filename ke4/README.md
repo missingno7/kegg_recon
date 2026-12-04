@@ -42,4 +42,10 @@ mutations (a changed constant, index, call target, or swapped data reference) ar
 - Compiler profile `game` = `-O2` (HYPOTHESIS): 5 game functions EXACT; frameless functions need `-k-` or
   optimisation, the register-variable loop needs optimisation with register variables; `-O1`/`-O2`/`-Ox` not yet
   separated.
-- No translation units yet: the next step is finding unit boundaries and source-file order, then lifting functions.
+- Second oracle: the v4.0 DOS build (`ke4/tools/dos.py`, Watcom 10.0a, profile `dos` = `-3s -s` HYPOTHESIS); probe
+  `0xf430` exact under both compilers. `ke4/tools/pairs.py`: 55 Win32 functions paired with DOS counterparts.
+- v1.1 bootstrap done: v4.0's code is a rewrite (3 tiny v1.1 functions occur unchanged in DOS v4.0, 1 in Win32,
+  1 clear similarity match); see docs/ke4/survey.md.
+- Link order: string literals rise with code address, so each source file is one code stretch + one data stretch;
+  unit boundaries still to be cut. Next: DOS function inventory and call-graph pairing, unit segmentation, then
+  lifting (engine modules first: their names leak through diagnostics).

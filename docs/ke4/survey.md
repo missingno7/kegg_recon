@@ -135,3 +135,27 @@ bytes outside fixups, absolute fixups exactly on LE fixups, no LE fixup under a 
   in both, 82 referenced directly from Win32 code; 55 Win32 functions get a consistent DOS counterpart region. Most
   game text is reached through pointer tables (to follow next), and callees of paired functions can be paired by
   call order.
+
+## Bootstrap from v1.1 (2026-12-05): the code was rewritten
+
+The v1.1 reconstruction (src/*.c, readable and exact for v1.1) was recompiled with each v4.0 toolchain and searched:
+- `ke4/tools/v11scan.py dos` (Watcom 10.0a, strict search in the v4.0 DOS build): 3 of 312 v1.1 functions occur
+  unchanged with `-3s -s` (`install_keyboard_input_handler`, `seed_random_generator`, `initialize_vga_map_mask`,
+  together 92 bytes), 5 ambiguous; `-ox` variants 2, `-ot` 0.
+- `ke4/tools/v11scan.py w32` (Borland 5.0 `-O2`, a Watcom-header shim `ke4/tools/bcshim/i86.h` for compiling only):
+  1 of 199 (`seed_random_generator`); 12 units do not compile (Watcom-specific code: interrupts, `__far`).
+- `ke4/tools/v11match.py` (similarity of normalised instruction 3-grams, v1.1 compiled by Borland vs every WKE32
+  game function): of 185 functions only `read_sprite_frame_bounds` matches clearly (1.00, WKE32 `0x3a294`); the
+  second "match" lands in Borland's runtime (`srand`-like); 174 score <= 0.3.
+- **Conclusion (STRONG): v4.0's code is a rewrite.** v1.1 contributes knowledge (game rules, data formats, asset
+  names, its leaked names), not source to reuse; the v4.0 sources must be reconstructed on their own, with the
+  DOS build as the second oracle.
+
+## Link order and unit boundaries (2026-12-05)
+
+String literals referenced from WKE32 game code rise monotonically with code address (2 descents in 279
+consecutive references; `ke4/tools/modules.py` and its analysis): code and initialized DATA of every object file
+are in one shared link order, so each source file is a contiguous code stretch with a contiguous data stretch.
+Exact boundaries still need a second signal (inter-object alignment padding, the leaked `MODULE_Verb` names, DOS
+counterparts); the first block-splitting heuristic of modules.py is too strict (shared globals) and is to be
+replaced.
