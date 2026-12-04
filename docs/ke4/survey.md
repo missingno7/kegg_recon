@@ -74,5 +74,11 @@ for Win32"; `TLINK32.EXE`: "Turbo Link Version 1.50 for Win32". tools/omf.py now
   `C0W32.OBJ` (`c0ntw.ASM`) except one extra instruction, `mov [data],edx` (`89 15 ...`) after `mov edx,fs:[4]`.
   Only 44/1304 `CW32.LIB` code segments (1,542 bytes) occur in the code section (`CW32MT.LIB` 43).
 - The PE linker version field (2.25) is also what TLINK32 1.50 writes, so it does not separate versions.
-- Next candidates: Borland C++ 5.0 / 5.01 / 5.02 (1996) and the original 4.5. Turbo C++ 4.5 for Windows (also
-  supplied) has no 32-bit compiler.
+- Turbo C++ 4.5 for Windows (also supplied) has no 32-bit compiler.
+
+Borland C++ 5.02 (user's CD image `BCPP502.ISO`, `BC5` tree extracted to `C:/tools/bc-5.02`; "Borland C++ 5.2 for
+Win32 ... 1997", "Turbo Link Version 2.0.68.0"):
+- Startup further away: 5.02's `C0W32.OBJ` drops the `fs:[4]` stack-limit code that the game shares with 4.52.
+- Runtime closer: 105/1853 `CW32.LIB` code segments (11,214 bytes) occur in the game, vs 44 (1,542) for 4.52.
+- **Conclusion (STRONG): the game was built with a release between 4.52 (Aug 1995) and 5.02 (1997), i.e. Borland
+  C++ 5.0 or 5.01 (1996)**: its startup is 4.52's plus one store, its runtime is closer to 5.x.
