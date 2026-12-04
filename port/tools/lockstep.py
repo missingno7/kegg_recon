@@ -240,7 +240,7 @@ class Normalizer:
         self.port_spans = sorted((addr, off, ln, name) for off, ln, addr, name in spans)
         self.port_span_addrs = [a for a, _, _, _ in self.port_spans]
         # SpriteFrame cursors deliberately start one record before the first frame and
-        # pre-increment before dereferencing (src/u_07bd5.c, SPRITE_FRAME_BYTES == 8).
+        # pre-increment before dereferencing (src/anim.c, SPRITE_FRAME_BYTES == 8).
         # That cursor can point just outside the mapped global's span while still having
         # the same object-3-relative token as the original LE pointer.
         self.port_preincrement_cursors = {

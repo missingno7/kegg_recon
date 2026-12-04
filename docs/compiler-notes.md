@@ -104,6 +104,14 @@ Idioms (all under `-d2`; `->` = emitted code; probe file in parentheses)
   while the original has `mov edx,[g1]; add edx,[g2]; mov eax,[ptr]` at 0x584, 0x55a0, 0x6ad0 (EDX direct
   only happens here when `ptr` is a local/param, or for `charptr + mem` with an indexed/indirect int operand:
   `(int)(p + a[i])` -> `mov edx,[p]; add edx,[a+eax]`). `+=`/`-=` forms match (`sum2g*.c`, `ctx2.c`, `brute.py`).
+  **Explained (worker tp, PROVEN at 0x55a0):** one operand is a byte pointer in the original source:
+  `p->f = ptrglobal + intglobal` gives `mov edx,[g1]; add edx,[g2]`. Additive arithmetic therefore pins
+  int-vs-pointer per file: `int + int`, `int + unsigned`, `char * + int`, `char * + unsigned` allocate registers
+  differently with the same operands (ball.c 0x86df needs int `spell_art_base`, racket.c 0x55a0 a byte pointer).
+- Int<->pointer mismatch at a prototyped parameter is error E1071, at an assignment only warning W102 (W113 for
+  pointer/pointer). That is how the original files could declare one global with different types; W102/W113
+  counts (build/workers/tp/warn.py) measure hidden conversions. Pure storage (load, store, push, compare with 0 or
+  equality, pass on) compiles identically for `int`, any pointer and `void *`.
 
 ## Frame layout rule (lifter agent, fitted to 16 probes, reproduces 297/309 matched functions)
 - Watcom shell-sorts the list [parameters, autos in declaration order, return temp] by size (gap sequence n//2,
@@ -111,7 +119,7 @@ Idioms (all under `-d2`; `->` = emitted code; probe file in parentheses)
   wrong slot order usually means a wrong prototype, a wrong narrow/wide local or return type, or a missing
   nested-block auto. `tools/lift.py` inverts this rule; use it to get a consistent declaration set.
 
-## Operand evaluation order and expression temps (worker `hard`, probes `build/workers/hard/p/t3..t10.c`, `dis.py`)
+## Operand evaluation order and expression temps (worker `hard`, probes `build/workers/hard/p/t3..gif.c`, `dis.py`)
 - Binary operators (`+`, `<`, ...) evaluate the *deeper* operand tree first; on a tie the left one goes first.
   No-op conversion nodes count as a level: int<->unsigned (explicit cast or usual arithmetic conversion),
   short->int (`movsx`), integer->pointer cast; pointer->pointer casts and constant struct/array offsets
@@ -127,7 +135,7 @@ Idioms (all under `-d2`; `->` = emitted code; probe file in parentheses)
     f_7bf4 EXACT with `struct Frame { unsigned img; int time; } *f;` and `g_8db4 = p->e + p->f->img;`.
   - `if ((xs = bx + b.ox) + b.w < (ax = x + a.ox))`: the left (assignment + movsx) is deeper -> computed first
     into EDX, compare `cmp edx,[ax]; jl` (f_b6e4). With `... + mx` (int) on the right side the original's
-    `cmp eax,edx; jg` comes from writing `(ax = x + a.ox) + mx > (xs = bx + b.ox) + b.w` (f_b76c) (`t10.c`).
+    `cmp eax,edx; jg` comes from writing `(ax = x + a.ox) + mx > (xs = bx + b.ox) + b.w` (f_b76c) (`gif.c`).
 - Assignment inside a condition keeps the `mov [slot],r; cmp r2,[slot]` reload (as `asgcond.c`).
 - A call result copied *before* the caller's `add esp,N` (`call f; mov ebx,eax` or `mov [ebp-8],eax; add esp,8`)
   is a temporary inside a larger expression; a named-local assignment statement stores *after* `add esp`.

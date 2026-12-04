@@ -18,7 +18,7 @@ layouts), docs/naming.md (rename mechanics). Current debt: `python tools/debt.py
   Comments, local variable names, parameter names, struct/enum TAG and member names, typedef names and macros
   (#define constants) do not reach code bytes in game-c/game-c-ot units — but a new typedef, enum constant or
   prototype is a symbol-table entry and can shift _BSS grouping: verify.
-- src/t06.c and src/t08.c (profile game-c-ot-dos, DOSBox-X host) leak source bytes into literal padding: they are
+- src/timer.c and src/picture.c (profile game-c-ot-dos, DOSBox-X host) leak source bytes into literal padding: they are
   editable ONLY under the proven offset rule in docs/compiler-notes.md ("-ot padding: exact source-offset rule"):
   keep the anchor bytes at their offsets, the file length in its band, T08 CRLF. A plan that renames a symbol
   they mention must include the T06/T08 unit itself (replan refuses textual edits to them otherwise).

@@ -52,7 +52,7 @@ def pinned_profile(pf: dict) -> bool:
 
 
 def frozen_sources(man, cfg=None):
-    """Canonical sources compiled with a host-pinned profile (e.g. src/t06.c, src/t08.c with game-c-ot-dos)."""
+    """Canonical sources compiled with a host-pinned profile (e.g. src/timer.c, src/picture.c with game-c-ot-dos)."""
     profiles = (cfg or P.dosrun.config())["profiles"]
     out = set()
     for e in [*man.get("units", []), *man.get("functions", [])]:

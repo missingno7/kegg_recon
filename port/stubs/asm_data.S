@@ -2,6 +2,16 @@
 /* Byte-exact _DATA of the historical TASM modules that no translation owns yet. */
 /* Symbols follow the i686-w64-mingw32 C convention (leading underscore). */
 
+/* checksum: owned by port/asm/checksum.c */
+
+/* cpuprobe: owned by port/asm/cpuprobe.c */
+
+/* dac: owned by port/asm/dac.c */
+
+/* gifdec: owned by port/asm/gifdec.c */
+
+/* iff: owned by port/asm/iff.c */
+
 /* irq.asm: LE object 2 real-mode IRQ templates (USE16). Zero bytes: the
  * virtual PC never executes real mode; C code only copies and patches them. */
     .data
@@ -23,45 +33,35 @@ _ke_asm_irq_object2:
     .set _irq_110, _ke_asm_irq_object2 + 0x110
     .fill 0x149, 1, 0
 
-/* m_0982c_0995c: owned by port/asm/m_0982c_0995c.c */
+/* modplay: owned by port/asm/modplay.c */
 
-/* m_09f64_0a0d2: owned by port/asm/m_09f64_0a0d2.c */
+/* pit: owned by port/asm/pit.c */
 
-/* m_0a284_0a51f: owned by port/asm/m_0a284_0a51f.c */
+/* rhooks: owned by port/asm/rhooks.c */
 
-/* m_0a958_0a966: owned by port/asm/m_0a958_0a966.c */
+/* sbdma: owned by port/asm/sbdma.c */
 
-/* m_11258_11494: owned by port/asm/m_11258_11494.c */
+/* sblaster: owned by port/asm/sblaster.c */
 
-/* m_11494_11530: owned by port/asm/m_11494_11530.c */
+/* scanline: owned by port/asm/scanline.c */
 
-/* m_11530_11df8: owned by port/asm/m_11530_11df8.c */
+/* span: owned by port/asm/span.c */
 
-/* m_11df8_12288: owned by port/asm/m_11df8_12288.c */
+/* sprlist: owned by port/asm/sprlist.c */
 
-/* m_12288_12680: owned by port/asm/m_12288_12680.c */
+/* sprnop1: owned by port/asm/sprnop1.c */
 
-/* m_12680_12683: owned by port/asm/m_12680_12683.c */
+/* sprnop2: owned by port/asm/sprnop2.c */
 
-/* m_12684_1296e: owned by port/asm/m_12684_1296e.c */
+/* sprrec3: owned by port/asm/sprrec3.c */
 
-/* m_12970_12973: owned by port/asm/m_12970_12973.c */
+/* sprrec5: owned by port/asm/sprrec5.c */
 
-/* m_12974_12a9c: owned by port/asm/m_12974_12a9c.c */
+/* sprtrans: owned by port/asm/sprtrans.c */
 
-/* m_12a9c_12f30: owned by port/asm/m_12a9c_12f30.c */
+/* vgafill: owned by port/asm/vgafill.c */
 
-/* m_12f30_12f9c: owned by port/asm/m_12f30_12f9c.c */
+/* vgapixel: owned by port/asm/vgapixel.c */
 
-/* m_12f9c_13324: owned by port/asm/m_12f9c_13324.c */
-
-/* m_13324_13712: owned by port/asm/m_13324_13712.c */
-
-/* m_13712_137a8: owned by port/asm/m_13712_137a8.c */
-
-/* m_137a8_13944: owned by port/asm/m_137a8_13944.c */
-
-/* m_13944_13a48: owned by port/asm/m_13944_13a48.c */
-
-/* m_13a48_13a95: owned by port/asm/m_13a48_13a95.c */
+/* vgaregs: owned by port/asm/vgaregs.c */
 

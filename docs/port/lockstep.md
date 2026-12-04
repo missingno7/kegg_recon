@@ -60,7 +60,7 @@ EIP and callers of every write.
   (KEPORTREPLAY events keyed by the Nth `wait_for_tick` entry; kegg_forged JSON is converted by
   smoke.py's converter). The frame hook is the port's `--wrap=wait_for_tick`; in the original an
   INT3 at `wait_for_tick` (09D40h) calls the same hook (calls from `start_timer` are skipped in
-  both, as ld's `--wrap` does not see calls inside t06.c).
+  both, as ld's `--wrap` does not see calls inside timer.c).
 - **Original environment.** Every Watcom clib entry the game code calls that talks to
   DOS/DOS4GW (malloc/free -> the fixed arena, fopen/fread/fwrite/fseek/ftell/fclose, printf,
   exit/atexit, getenv, kbhit/getch, int386/int386x, spawnlp; found by disassembling every
@@ -69,7 +69,7 @@ EIP and callers of every write.
   VEH emulates IN/OUT, CLI/STI, INT n, VGA-window and real-mode low-memory accesses (IVT/BDA
   -> `ke_lowmem_shadow`, incl. CMP/TEST forms), PUSHFD/POPFD (INT3-trapped: virtual IF, IOPL 3,
   as DOS/4GW) and the timer poll (INT3 at 09DBCh -> `vhw_cpu_poll_yield`, the PORT: line of
-  t06.c). Original handlers are called through an IRETD frame; pending IRQs after an emulated
+  timer.c). Original handlers are called through an IRETD frame; pending IRQs after an emulated
   instruction are taken by redirecting the thread to a thunk (never inside the exception).
   `set_display_mode`'s `VGA_EXTENDED_MEMORY_BASE` 280000h (= A0000h*4, the chunky page origin)
   is relocated like the other A0000h operands (it wrote to the unguarded legacy window before).

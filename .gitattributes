@@ -2,5 +2,5 @@
 *.exe binary
 *.obj binary
 *.cmd text eol=crlf
-src/t08.c -text
-src/t06.c -text
+src/picture.c -text
+src/timer.c -text

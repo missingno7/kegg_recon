@@ -4,7 +4,7 @@
 
 void ke_native_mouse_set_game_position(int game_x, int game_y)
 {
-    /* t17_mouse.c reads function 03 and halves the DOS driver's 2:1 coordinate range. */
+    /* mouse.c reads function 03 and halves the DOS driver's 2:1 coordinate range. */
     vmouse_set_absolute_position(game_x * 2, game_y * 2);
 }
 

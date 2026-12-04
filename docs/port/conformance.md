@@ -62,7 +62,7 @@ resolve. G2's `update_game_balls` area was not changed.
 
 **PROVEN blocker:** with the R1 clicks, the game faults as it enters the first
 ball update: write to `FF530000` at EIP `0040F4B4` (`update_game_balls`,
-`src/u_08585.c:537`). The same fault occurs without screenshot scheduling and
+`src/ball.c:537`). The same fault occurs without screenshot scheduling and
 with synchronous IRQ delivery. A delayed second click at 13000 ms allowed a
 16000 ms capture, but it remained transitional (20.46% mismatch). No game logic
 or `src/` file was changed. The root cause remains unresolved; later active

@@ -3,7 +3,7 @@
 Watcom 10.0 places a unit's _DATA/_BSS variables back to back with no alignment padding,
 and the game relies on it: several records are declared as consecutive globals and then
 accessed through one struct pointer (e.g. the 57-byte interrupt records key_irq/tmr_rec
-in src/u_0d4ba.c, docs/port/architecture.md "Data layout"). gcc aligns every global to
+in src/dpmi.c, docs/port/architecture.md "Data layout"). gcc aligns every global to
 its type and emits _BSS in declaration order. This launcher (CMake C_COMPILER_LAUNCHER of
 target ke_game) compiles to assembly, removes .data/.bss padding, reorders each unit's
 _BSS by the frozen Watcom order measured with tools/bssorder.py, and assembles:
@@ -30,7 +30,7 @@ ALIGN = re.compile(r"^\s*\.(align|p2align|balign)\b")
 SECTION = re.compile(r"^\s*\.section\s+([^\s,]+)|^\s*\.(text|data|bss)\b")
 GLOBAL = re.compile(r"^\s*\.globl\s+([A-Za-z_.$][\w.$]*)\b")
 LABEL = re.compile(r"^\s*([A-Za-z_.$][\w.$]*):")
-CONST_OWNER = "u_00010.c"
+CONST_OWNER = "game.c"
 
 
 def const3_symbol(offset: int) -> str:
@@ -38,37 +38,37 @@ def const3_symbol(offset: int) -> str:
 
 # Per-TU public BSS order measured from the frozen sources with tools/bssorder.py.
 BSS_ORDER_TEXT = """
-t06 pit_tick_accumulator5 timer_events4o timer_state_word retrace_spin_count8 pit_counter_snapshot2v timer_error_hundredths0z timer_enabled09 save_cur retrace_tick_count retrace_count5 ticklim
-t07 pcx_allocation_size pcx_unresolved_state_word_a8 pcx_unresolved_state_word_bi pcx_pixel_and_palette_payload_bytes
-t08 picture_pixels8 pic_of picture_width8 picture_height0 picture_x5 picture_y9n picture_bytes77
-t10 decoded_bitmap_bytes decoded_image_bytes
-t15_bob primary_joystick_one_frame_ago secondary_joystick_one_frame_ago player_one_joystick_two_frames_ago secondary_joystick_two_frames_ago primary_joystick secondary_stick_state secondary_stick_three_frames_prior player_one_joystick_three_frames_back
-t16_keyboard scan_code_bitmap translated_key_bitmap pending_ascii_key previous_key_scan_code latest_scan_byte current_scan_code keyboard_bios_status_flags prior_key_ascii keyboard_scan_byte current_ascii
-t17_mouse saved_mouse_sensitivity_threshold previous_mouse_sensitivity_y previous_mouse_sensitivity_x mouse_x_measurement_5 vertical_mouse_value_5 cursor_y_7_value mouse_reading_x_7 pointer_horizontal_sample_6 vertical_mouse_value_6 mouse_reading_x_4 vertical_sample_mouse_4 mouse_driver_speed_threshold x_cursor_sensitivity mouse_y_3_sample x_mouse_sample_3 x_cursor_history_2 vertical_mouse_frame_2 mouse_x_sample_8 mouse_y_sample_1 mouse_y_smooth_average x_mouse_sample_1 history_mouse_x_0 mouse_y_sample_0 previous_smoothed_mouse_x previous_y_average mouse_sensitivity_y_axis mouse_y_mean_recent mouse_x_average_recent
-t18_file n_read current_file_size_bytes file_buf_ptr current_file_name file_output_bytes_written
-t19_sys fatal_error_code fatal_message_pointer
-u_00010 screen_palette_buffer next_extra_life_score sprite_frame_pointer
-u_00708 current_spell_effect_handler sprite_frame_offset_scratch high_score_checksum_byte high_score_record_index high_score_char_index
-u_02f0c result g_8de0 parity decade scratch
-u_04066 restart_word falling_spell_state_word ptrbuf work_value temp frames falling_spell_state_bytes input_char falling_spell_state_byte0
-u_0608a level_art_base
-u_06b02 auxiliary_projectiles open_brick_x_by_row level_intro_ticks enemy_attack_interval enemy_shot_countdown enemy_fire_acceleration bolt_cursor old_display_mode projectile_index hud_flash_ticks enemy_projectile_count attack_cooldown remaining_level_time last_displayed_enemy_health attack_frame_count attack_delay total_level_time enemy_max_health enemy_health_current enemy_pattern last_displayed_time enemy_attack_timer
-u_07bd5 sprite_animations timed_change_records player_shot_records brick_code_map moving_target_records spell_slots falling_spells front_page_bufs back_page_queue sprite_commands vga_buffer_base sfx_data_ptr sprite_memory_base game_sprite_base current_brick_code timed_event_cursor brick_x_index brick_y_index portal_start_x portal_y_source portal_exit_xpos sprite_current portal_destination_y timed_change_count remaining_brick_count timed_change_cursor cell_cursor sprite_instance_count
-u_07f8a sprite_removal_index player_shot_cursor moving_target_cursor player_key_flag_storage enemy_cursor player_shot_index falling_spell_cursor current_ball_count game_ball_slot enemy_spawn_wait_time current_ball_pointer motion_dir spell_cursor spell_count moving_target_number player_shot_total moving_target_count enemy_timer palette_base tile_art_base
-u_0814b score_state paddle_state_data player_key_flags racket_state_storage points game_art_base
-u_08585 racket_object g_dee8_d0 score_storage monster_art brick_art_start level_data_cursor enemy_picture fill_sprite_data spell_art_base tileid level_art_load_base file_mark code_index palette_cycle_offset palette_cycle_delay prompt palette_entries prompt_timeout menu_result menu_frame cursor_direction high_score_name_timer screen_timer menu_sprite_frame_table restart_code_entry_state game_balls life_lost_flag arcade lives high_score_input_redraw_flag difficulty_tier_index done start_decade high_score_cursor bonus_index level_number
-u_095ee codeok path_count tick transition_track_data sprite_base sprite_metadata x_delta y_offset width height
-u_0acdd heightfield_unreferenced_bytes height_midpoint_value height_noise_scale
-u_0b1df font_glyph_metric_table font_bitmap_data text_render_state
-u_0b804 collision_box_b_left b_box_top collision_box_b_right collision_rect_b_bottom sprite_rect_c_left collision_box_c_top collision_box_c_right collision_rect_c_bottom collision_box_a_left collision_box_a_top sprite_rect_a_right sprite_bounds_a_bottom collision_box_d_left sprite_bounds_d_top
-u_0c14b audio_dma_memory audio_request_entries module_player_state_a5 module_player_state_b5 module_player_state_c5 module_player_state_d8 module_player_state_e5 module_player_state_f5 module_player_state_g5 module_player_state_hk module_player_state_ie module_player_state_je module_player_state_ke module_player_state_l5
-u_0c886 gif_decoded_image_state iff_width_pixels iff_height_pixels iff_output_byte_count iff_decoded_pixel_count front_image_page_buffer image_page_back_buffer image_update_list_start screen_page_base render_page_base active_video_page_buffer image_buffer_cursor
-u_0cac2 sound_dma_test_result sound_irq_test_flag saved_sound_mixer_value sound_blaster_base_port sound_setup_reserved_word
-u_0d2f0 xms_entry_offset xms_entry_segment
-u_0d4ba dpmi_entry_selector dpmi_private_data_paragraphs dpmi_entry_offset
-u_0ddb9 heap_block
-u_0dea6 dpmi_dos_segment dpmi_selector_or_failure_marker dpmi_segment_linear_base
-u_0dfc3 vga_state
+timer pit_tick_accumulator5 timer_events4o timer_state_word retrace_spin_count8 pit_counter_snapshot2v timer_error_hundredths0z timer_enabled09 save_cur retrace_tick_count retrace_count5 ticklim
+pcx pcx_allocation_size pcx_unresolved_state_word_a8 pcx_unresolved_state_word_bi pcx_pixel_and_palette_payload_bytes
+picture picture_pixels8 pic_of picture_width8 picture_height0 picture_x5 picture_y9n picture_bytes77
+gif decoded_bitmap_bytes decoded_image_bytes
+joystick primary_joystick_one_frame_ago secondary_joystick_one_frame_ago player_one_joystick_two_frames_ago secondary_joystick_two_frames_ago primary_joystick secondary_stick_state secondary_stick_three_frames_prior player_one_joystick_three_frames_back
+keyboard scan_code_bitmap translated_key_bitmap pending_ascii_key previous_key_scan_code latest_scan_byte current_scan_code keyboard_bios_status_flags prior_key_ascii keyboard_scan_byte current_ascii
+mouse saved_mouse_sensitivity_threshold previous_mouse_sensitivity_y previous_mouse_sensitivity_x mouse_x_measurement_5 vertical_mouse_value_5 cursor_y_7_value mouse_reading_x_7 pointer_horizontal_sample_6 vertical_mouse_value_6 mouse_reading_x_4 vertical_sample_mouse_4 mouse_driver_speed_threshold x_cursor_sensitivity mouse_y_3_sample x_mouse_sample_3 x_cursor_history_2 vertical_mouse_frame_2 mouse_x_sample_8 mouse_y_sample_1 mouse_y_smooth_average x_mouse_sample_1 history_mouse_x_0 mouse_y_sample_0 previous_smoothed_mouse_x previous_y_average mouse_sensitivity_y_axis mouse_y_mean_recent mouse_x_average_recent
+fileio n_read current_file_size_bytes file_buf_ptr current_file_name file_output_bytes_written
+system fatal_error_code fatal_message_pointer
+game screen_palette_buffer next_extra_life_score sprite_frame_pointer
+menu current_spell_effect_handler sprite_frame_offset_scratch high_score_checksum_byte high_score_record_index high_score_char_index
+level result g_8de0 parity decade scratch
+spells restart_word falling_spell_state_word ptrbuf work_value temp frames falling_spell_state_bytes input_char falling_spell_state_byte0
+shots level_art_base
+play auxiliary_projectiles open_brick_x_by_row level_intro_ticks enemy_attack_interval enemy_shot_countdown enemy_fire_acceleration bolt_cursor old_display_mode projectile_index hud_flash_ticks enemy_projectile_count attack_cooldown remaining_level_time last_displayed_enemy_health attack_frame_count attack_delay total_level_time enemy_max_health enemy_health_current enemy_pattern last_displayed_time enemy_attack_timer
+anim sprite_animations timed_change_records player_shot_records brick_code_map moving_target_records spell_slots falling_spells front_page_bufs back_page_queue sprite_commands vga_buffer_base sfx_data_ptr sprite_memory_base game_sprite_base current_brick_code timed_event_cursor brick_x_index brick_y_index portal_start_x portal_y_source portal_exit_xpos sprite_current portal_destination_y timed_change_count remaining_brick_count timed_change_cursor cell_cursor sprite_instance_count
+tiles sprite_removal_index player_shot_cursor moving_target_cursor player_key_flag_storage enemy_cursor player_shot_index falling_spell_cursor current_ball_count game_ball_slot enemy_spawn_wait_time current_ball_pointer motion_dir spell_cursor spell_count moving_target_number player_shot_total moving_target_count enemy_timer palette_base tile_art_base
+keyctrl score_state paddle_state_data player_key_flags racket_state_storage points game_art_base
+ball racket_object g_dee8_d0 score_storage monster_art brick_art_start level_data_cursor enemy_picture fill_sprite_data spell_art_base tileid level_art_load_base file_mark code_index palette_cycle_offset palette_cycle_delay prompt palette_entries prompt_timeout menu_result menu_frame cursor_direction high_score_name_timer screen_timer menu_sprite_frame_table restart_code_entry_state game_balls life_lost_flag arcade lives high_score_input_redraw_flag difficulty_tier_index done start_decade high_score_cursor bonus_index level_number
+sprbound codeok path_count tick transition_track_data sprite_base sprite_metadata x_delta y_offset width height
+heights heightfield_unreferenced_bytes height_midpoint_value height_noise_scale
+text font_glyph_metric_table font_bitmap_data text_render_state
+scrdump collision_box_b_left b_box_top collision_box_b_right collision_rect_b_bottom sprite_rect_c_left collision_box_c_top collision_box_c_right collision_rect_c_bottom collision_box_a_left collision_box_a_top sprite_rect_a_right sprite_bounds_a_bottom collision_box_d_left sprite_bounds_d_top
+audio audio_dma_memory audio_request_entries module_player_state_a5 module_player_state_b5 module_player_state_c5 module_player_state_d8 module_player_state_e5 module_player_state_f5 module_player_state_g5 module_player_state_hk module_player_state_ie module_player_state_je module_player_state_ke module_player_state_l5
+imgrot gif_decoded_image_state iff_width_pixels iff_height_pixels iff_output_byte_count iff_decoded_pixel_count front_image_page_buffer image_page_back_buffer image_update_list_start screen_page_base render_page_base active_video_page_buffer image_buffer_cursor
+sbdetect sound_dma_test_result sound_irq_test_flag saved_sound_mixer_value sound_blaster_base_port sound_setup_reserved_word
+hwdetect xms_entry_offset xms_entry_segment
+dpmi dpmi_entry_selector dpmi_private_data_paragraphs dpmi_entry_offset
+heap heap_block
+dosmem dpmi_dos_segment dpmi_selector_or_failure_marker dpmi_segment_linear_base
+vga vga_state
 """
 BSS_ORDER = {
     fields[0]: fields[1:]
@@ -600,11 +600,11 @@ def main(argv):
     s_cmd[s_cmd.index("-c")] = "-S"
     s_cmd[s_cmd.index("-o") + 1] = str(raw)
     # Keep source literals in GCC's CONST pool so their original bytes and offsets
-    # remain checkable. printf folding drops a final LF in t19_sys.c; strcat folding
-    # removes the "." literal in u_00708.c entirely.
+    # remain checkable. printf folding drops a final LF in system.c; strcat/strcpy folding
+    # removes the ".", "XXXX" and blank-name literals in menu.c entirely.
     source_flags = {
-        "t19_sys.c": ["-fno-builtin-printf"],
-        "u_00708.c": ["-fno-builtin-strcat"],
+        "system.c": ["-fno-builtin-printf"],
+        "menu.c": ["-fno-builtin-strcat", "-fno-builtin-strcpy"],
     }
     if source:
         s_cmd.extend(source_flags.get(Path(source).name, []))

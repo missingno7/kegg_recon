@@ -36,7 +36,7 @@ int ke_config_volume(void);
 int ke_config_validate_assets(char *missing, size_t missing_size);
 
 /* ---- game thread lifecycle (port/host/gamethread.c) ------------------------------------ */
-/* The historical main() is compiled as ke_game_main (u_13a95.c gets -Dmain=ke_game_main). */
+/* The historical main() is compiled as ke_game_main (main.c gets -Dmain=ke_game_main). */
 void ke_game_main(void);
 int ke_game_thread_start(void);          /* returns 0 on success                           */
 int ke_game_thread_finished(void);       /* nonzero once the game thread has left main     */

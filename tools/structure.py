@@ -1,6 +1,6 @@
 """Restructure lifter goto code into if/else/while/do/for/switch (wcc386 -d2 jump layouts).
 
-    python tools/structure.py src/u_08585.c --out build/workers/struct/src/u_08585.c [--func NAME]... [--no-verify]
+    python tools/structure.py src/ball.c --out build/workers/struct/src/ball.c [--func NAME]... [--no-verify]
 
 Model (PROVEN by probes; docs/compiler-notes.md "Control-flow layouts", evidence and probes in
 build/workers/struct/RULES.md): -d2 emits every construct from a fixed template and then

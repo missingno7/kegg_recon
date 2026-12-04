@@ -194,7 +194,7 @@ static const char *const global_names[7] = {
     "visible_sprite_width", "vga_row_advance", "vga_plane_index"
 };
 
-/* The last two are internal labels of asm/m_12a9c_12f30.asm (_DATA order after
+/* The last two are internal labels of asm/sprlist.asm (_DATA order after
  * sprite_source_column 8376h): not manifest symbols. */
 static uint32_t *orig_global(int i)
 {
