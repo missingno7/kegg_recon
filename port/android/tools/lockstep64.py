@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.append(str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
 sys.path.insert(0, str(ROOT / "port" / "tools"))
 import lockstep  # noqa: E402
 
@@ -199,7 +201,7 @@ def main():
         for f in (build / "ke_lockstep_loader", lib, sdl, out / "portmap64.txt", out / "lockstep.kereplay"):
             if f.exists():
                 adb("push", str(f), REMOTE + "/")
-        for f in sorted((ROOT / "assets").glob("KE_*")):
+        for f in sorted(GAME_DIR.glob("KE_*")):
             adb("push", str(f), REMOTE + "/data/")
         adb("shell", "chmod", "755", REMOTE + "/ke_lockstep_loader")
         remote_cmd = (f"cd {REMOTE} && LD_LIBRARY_PATH={REMOTE} ./ke_lockstep_loader --data {REMOTE}/data "

@@ -15,6 +15,9 @@ import struct
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle  # noqa: E402  (GAME_DIR / ORIGINAL: the original KE.EXE)
+
 sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent.parent / 'build' / 'pylib'))
 import capstone  # noqa: E402  (vendored: pip install --no-user --target build/pylib capstone==5.0.7)
 
@@ -26,7 +29,7 @@ PROLOGUE = b"\x53\x56\x57\x55\x89\xe5"
 
 
 def load():
-    L = lemod.LE(ROOT / "assets" / "KE.EXE")
+    L = lemod.LE(oracle.ORIGINAL)
     code = L.object_bytes(L.objects[0])[:L.objects[0]["vsize"]]
     fix = {off: tgt for obj, off, typ, tgt in L.resolved_fixups() if obj == 1}
     man = json.loads((ROOT / "manifest.json").read_text())

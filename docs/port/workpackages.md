@@ -44,7 +44,7 @@ least one mutation check in the hand-off (break one constant, show the test fail
 - Owns: `port/asm/checksum.c`, `port/oracle/test_m_0982c.c`.
 - Publics: `decode_and_verify_asset` (installed as `decode_hook` by main), data
   `g_asset_checksum`, `g_asset_trailer_size`, `g_asset_encoding`.
-- Accept: oracle on every `assets/KE_*` file loaded into RAM (identical output buffer,
+- Accept: oracle on every `assets/KE11/KE_*` file loaded into RAM (identical output buffer,
   return value, globals) + random corruptions; smoke run no longer reports the stub.
 
 ### A2 - IFF/ILBM decoder (`iff`)

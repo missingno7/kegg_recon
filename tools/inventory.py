@@ -13,6 +13,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle  # noqa: E402  (GAME_DIR / ORIGINAL: the original KE.EXE)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "build" / "pylib"))
@@ -38,7 +41,7 @@ except ImportError as exc:  # pragma: no cover - environment-dependent path
     CAPSTONE_ERROR = str(exc)
 
 
-IMAGE = ROOT / "assets" / "KE.EXE"
+IMAGE = oracle.ORIGINAL
 LIBS = [
     Path("C:/tools/watcom-10.0/LIB386/DOS/clib3s.lib"),
     Path("C:/tools/watcom-10.0/LIB386/math387s.lib"),

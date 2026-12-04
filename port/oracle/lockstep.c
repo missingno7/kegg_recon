@@ -121,7 +121,7 @@ static uint64_t lockstep_clock(void) { return vhw_lockstep_ns; }
 static int mode_orig;
 static int joystick_enabled;
 static const char *out_path, *portmap_path, *replay_path, *log_path;
-static const char *image_dir = "build/port/oracle", *data_dir = "assets";
+static const char *image_dir = "build/port/oracle", *data_dir = KE_GAME_DATA_DIR;
 static unsigned max_frames = 0xffffffffu;
 static unsigned full_at[64];
 static int full_at_count;

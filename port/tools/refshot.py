@@ -9,7 +9,7 @@ The key syntax matches smoke.py: milliseconds from DOSBox-X window startup,
 followed by a hexadecimal XT set-1 make code. The private AUTOEXEC launches
 KE.EXE immediately after DOSBox-X starts and uses DOSBox-X's ADDKEY command to
 queue guest keys; its F11+P host shortcut writes each PNG capture. A private
-copy of assets/ is mounted so the original game files remain untouched.
+copy of assets/KE11/ is mounted so the original game files remain untouched.
 """
 from __future__ import annotations
 
@@ -25,7 +25,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "assets"
+sys.path.append(str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
+ASSETS = GAME_DIR
 
 # XT set-1 make codes accepted by the DOSBox-X ADDKEY command. Extended keys
 # are accepted where DOSBox-X names them; add additional codes only with a
@@ -278,7 +280,7 @@ def _wait_capture(capture_dir: Path, before: set[Path], timeout: float) -> Path:
 
 def _copy_assets(destination: Path) -> None:
     if not (ASSETS / "KE.EXE").is_file() or not (ASSETS / "DOS4GW.EXE").is_file():
-        raise FileNotFoundError("assets/ must contain the original KE.EXE and DOS4GW.EXE")
+        raise FileNotFoundError(f"{ASSETS} must contain the original KE.EXE and DOS4GW.EXE")
     shutil.copytree(ASSETS, destination, ignore=shutil.ignore_patterns("shot*.bmp", "*.tmp"))
     for name in ("KE.EXE", "DOS4GW.EXE"):
         src, copied = ASSETS / name, destination / name

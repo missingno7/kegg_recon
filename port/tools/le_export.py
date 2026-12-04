@@ -1,6 +1,6 @@
 """Export KE.EXE's LE image for the native oracle harness (port/oracle).
 
-    python port/tools/le_export.py [assets/KE.EXE] [--out build/port/oracle]
+    python port/tools/le_export.py [assets/KE11/KE.EXE] [--out build/port/oracle]
 
 Writes (build output, never committed - it is the original program):
   ke_image.bin    objects + resolved fixup sites (format below)
@@ -24,13 +24,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
 from le import LE  # noqa: E402
 
 KIND = {"off32": 7, "sel16": 2}
 
 
 def main(argv):
-    exe = Path(argv[0]) if argv and not argv[0].startswith("--") else ROOT / "assets" / "KE.EXE"
+    exe = Path(argv[0]) if argv and not argv[0].startswith("--") else GAME_DIR / "KE.EXE"
     out = ROOT / "build" / "port" / "oracle"
     if "--out" in argv:
         out = Path(argv[argv.index("--out") + 1])

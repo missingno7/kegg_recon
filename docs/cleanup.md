@@ -27,7 +27,7 @@ layouts), docs/naming.md (rename mechanics). Current debt: `python tools/debt.py
 
 ## What to do (priority order)
 A. Names: functions, globals, locals, params, struct/union types and fields, enums, constants — from behaviour, call
-   sites, strings, data files (assets/KE_*), hardware ports. Neutral descriptive names when the evidence is weak
+   sites, strings, data files (assets/KE11/KE_*), hardware ports. Neutral descriptive names when the evidence is weak
    (`sprite_flags`, not `invincibility_after_spell_7`). Keep `f_HEX`/`g_HEX` only when nothing can be justified —
    and then add a one-line comment saying what is known.
 B. Control flow: `python tools/structure.py FILE --out DIR` first; then hand-structure what remains using the

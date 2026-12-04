@@ -47,6 +47,9 @@ import sys
 from collections import OrderedDict, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle  # noqa: E402  (GAME_DIR / ORIGINAL: the original KE.EXE)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import le as lemod  # noqa: E402
@@ -318,7 +321,7 @@ _ORIG = {}
 
 def obj3():
     if "d" not in _ORIG:
-        L = lemod.LE(ROOT / "assets" / "KE.EXE")
+        L = lemod.LE(oracle.ORIGINAL)
         _ORIG["L"] = L
         _ORIG["d"] = L.object_bytes(L.objects[2])
     return _ORIG["d"]

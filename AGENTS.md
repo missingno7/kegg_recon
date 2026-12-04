@@ -1,11 +1,11 @@
 # Working rules (humans and Codex workers)
 
-Goal: source that, built with the historical Watcom toolchain, reproduces `assets/KE.EXE` exactly.
+Goal: source that, built with the historical Watcom toolchain, reproduces `assets/KE11/KE.EXE` (game v1.1) exactly.
 Read README.md and docs/evidence.md first.
 Run tools as `python tools/X.py ...`. Do not pip install anything (no network); capstone is vendored in
 build/pylib. Inside Codex sandboxes `python` is C:msys64mingw64binpython.exe (3.10); tools support it.
 
-- `assets/` holds the immutable originals. `manifest.json` is the only status file. The verifier decides
+- `assets/<release>/` (`KE11` = v1.1, the release reconstructed here; `KE4` = v4.0) holds the immutable originals. `manifest.json` is the only status file. The verifier decides
   what is true; nobody edits expected bytes or weakens a check to fit a candidate. If a check looks wrong,
   prove it with independent evidence and report it instead of working around it.
 - Run historical tools only through `tools/dosrun.py` (pinned, hash-checked installs under C:/tools).

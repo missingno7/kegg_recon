@@ -25,6 +25,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
 
 
 def parse_timed_codes(spec: str, what: str, max_code: int) -> list[tuple[int, int]]:
@@ -271,7 +273,7 @@ def main() -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="ke-smoke-config-") as config_dir:
             env["KE_CONFIG_DIR"] = config_dir
-            r = subprocess.run([str(exe), str(ROOT / "assets")], env=env, capture_output=True,
+            r = subprocess.run([str(exe), str(GAME_DIR)], env=env, capture_output=True,
                                timeout=a.ms / 1000 + 30)
     except subprocess.TimeoutExpired:
         print(f"SMOKE FAILED: timed out after {a.ms / 1000 + 30:.1f}s", file=sys.stderr)

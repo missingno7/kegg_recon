@@ -25,6 +25,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1].parent
+sys.path.append(str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 DG_SIZE = 0xE610
@@ -365,7 +367,7 @@ def run_side(mode: str, exe: Path, out: Path, args, replay: Path | None, portmap
     dump = out / f"{mode}.lsd"
     log = out / f"{mode}.log"
     cmd = [str(exe), "--mode", mode, "--image", str(ROOT / "build/port/oracle"),
-           "--data", str(ROOT / "assets"), "--out", str(dump), "--log", str(log),
+           "--data", str(GAME_DIR), "--out", str(dump), "--log", str(log),
            "--frames", str(args.frames), "--idle-keys", args.idle_keys]
     if args.joystick:
         cmd.append("--joystick")

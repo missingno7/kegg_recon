@@ -11,7 +11,7 @@ What to change (inside the units you own)
 - Structure: replace lifter artefacts (gotos, redundant casts, `(int)` noise, split declarations) with the natural C
   that compiles to the same bytes; reuse struct types instead of pointer arithmetic; string/data tables as real
   initialisers. Short comments only where they explain game behaviour.
-- Evidence for meaning: game strings (obj3), data files (assets/KE_*.BOB/DIG/GIF/PAL), callers/callees, clib calls,
+- Evidence for meaning: game strings (obj3), data files (assets/KE11/KE_*.BOB/DIG/GIF/PAL), callers/callees, clib calls,
   hardware ports (0x60 keyboard, 0x3C8 VGA DAC, SB DSP base+0xC/0xE, PIT 0x40/0x43), DPMI/int386 calls.
 
 Hard constraints (the gate enforces them; know them to avoid churn)

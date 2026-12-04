@@ -132,7 +132,7 @@ endif()
 
 # ---- differential oracle: original KE.EXE machine code vs translations -------------------
 # ke_oracle.exe links the whole port except the SDL main; tests live in oracle/test_*.c.
-# Needs build/port/oracle/ke_image.bin: python port/tools/le_export.py (from assets/KE.EXE).
+# Needs build/port/oracle/ke_image.bin: python port/tools/le_export.py (from assets/KE11/KE.EXE).
 file(GLOB KE_ORACLE_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/oracle/test_*.c")
 set(KE_HOST_LIB_SOURCES host/gamethread.c host/log.c host/config.c host/input.c host/mouse_native.c
   host/viewport.c host/present.c host/clib.c

@@ -77,6 +77,8 @@ BSS_ORDER = {
 }
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.append(str(ROOT / "tools"))
+from oracle import GAME_DIR  # noqa: E402  (assets/<release>/: original KE.EXE and data)
 
 
 def original_const_layout():
@@ -91,7 +93,7 @@ def original_const_layout():
     from tools.le import LE
 
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    exe_path = ROOT / "assets" / "KE.EXE"
+    exe_path = GAME_DIR / "KE.EXE"
     exe = exe_path.read_bytes()
     expected_hash = manifest["original"]["KE.EXE"]["sha256"]
     actual_hash = hashlib.sha256(exe).hexdigest()

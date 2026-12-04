@@ -7,7 +7,7 @@
 2. positive controls: canonical sources recorded in manifest.json (smallest game-c unit, smallest host-pinned
    -ot DOSBox unit, smallest TASM unit, first obj2 IRQ function) must exit 0 with verdict EXACT;
 3. whole-image controls, in an isolated scratch copy under build/tests/ (the canonical tree is never written):
-   the unmodified copy links IDENTICAL; a tampered oracle (one flipped byte of assets/KE.EXE) is refused; a
+   the unmodified copy links IDENTICAL; a tampered oracle (one flipped byte of the original KE.EXE) is refused; a
    one-byte-effect source change (case of one letter in a unique string literal of a game-c unit, manifest
    hashes updated as a careless promotion would) makes `validate.py --image` exit 1 because the linked image
    differs.
@@ -20,6 +20,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import oracle  # noqa: E402  (ORIGINAL: the original KE.EXE under assets/<release>/)
 
 ROOT = Path(__file__).resolve().parent.parent
 NEG = [  # (file, func, start, end)
@@ -105,8 +108,9 @@ def scratch_tree():
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, box / d, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(ROOT / "manifest.json", box / "manifest.json")
-    (box / "assets").mkdir()
-    shutil.copyfile(ROOT / "assets" / "KE.EXE", box / "assets" / "KE.EXE")
+    ke_rel = oracle.ORIGINAL.relative_to(oracle.ROOT)
+    (box / ke_rel).parent.mkdir(parents=True)
+    shutil.copyfile(oracle.ORIGINAL, box / ke_rel)
     shutil.copytree(ROOT / "build" / "pylib", box / "build" / "pylib")
     return box
 
@@ -144,8 +148,8 @@ def image_controls(man):
         p = subprocess.run([py, str(box / "tools" / "image.py"), "--mode", "canonical"], capture_output=True,
                            text=True, cwd=box)
         report(p.returncode == 0 and "IDENTICAL" in first_line(p), f"image control (unmodified copy): {first_line(p)}")
-        # tampered oracle: one flipped byte of assets/KE.EXE must be refused before any comparison
-        ke = box / "assets" / "KE.EXE"
+        # tampered oracle: one flipped byte of the original KE.EXE must be refused before any comparison
+        ke = box / oracle.ORIGINAL.relative_to(oracle.ROOT)
         orig = ke.read_bytes()
         ke.write_bytes(orig[:5000] + bytes([orig[5000] ^ 1]) + orig[5001:])
         p = subprocess.run([py, str(box / "tools" / "image.py"), "--mode", "canonical"], capture_output=True,

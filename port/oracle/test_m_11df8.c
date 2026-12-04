@@ -263,7 +263,7 @@ static int test_asset(const char *name)
     uint32_t length = 0;
     char path[128];
     int failures;
-    snprintf(path, sizeof path, "assets/%s", name);
+    snprintf(path, sizeof path, KE_GAME_DATA_DIR "/%s", name);
     if (read_file(path, &bytes, &length) != 0) {
         printf("    cannot read %s\n", path);
         return 1;
@@ -288,7 +288,7 @@ static int test_fuzzed_truncations(void)
         uint8_t *bytes = NULL;
         uint32_t length = 0, separator;
         char path[128], label[96];
-        snprintf(path, sizeof path, "assets/%s", names[i]);
+        snprintf(path, sizeof path, KE_GAME_DATA_DIR "/%s", names[i]);
         if (read_file(path, &bytes, &length) != 0) {
             printf("    cannot read %s\n", path);
             failures++;
@@ -324,7 +324,7 @@ static int test_malformed_headers(void)
     uint32_t length = 0;
     int failures = 0;
     char path[128];
-    const char *name = "assets/KE_MENU.GIF";
+    const char *name = KE_GAME_DATA_DIR "/KE_MENU.GIF";
     uint8_t *mutant;
     static const struct { uint32_t offset; uint8_t value; uint32_t error; const char *label; } cases[] = {
         { 0, 0, 0x901, "signature error" },

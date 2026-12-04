@@ -40,6 +40,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle  # noqa: E402  (GAME_DIR / ORIGINAL: the original KE.EXE)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build" / "pylib"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -181,7 +184,7 @@ def K(v, w=4):
 class Program:
     def __init__(self):
         self.man = json.loads((ROOT / "manifest.json").read_text())
-        L = le.LE(ROOT / "assets" / "KE.EXE")
+        L = le.LE(oracle.ORIGINAL)
         self.code = L.object_bytes(L.objects[0])[:L.objects[0]["vsize"]]
         self.fix = {off: t for obj, off, typ, t in L.resolved_fixups() if obj == 1}
         self.funcs = {f["name"]: f for f in self.man["functions"]}

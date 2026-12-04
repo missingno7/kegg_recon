@@ -53,8 +53,9 @@ flags in `port/CMakeLists.txt`.
 ## Run
 
 Copy the original game data files to the executable directory or its `assets/`
-subdirectory. When launched from the repository root, the executable also finds
-`./assets`. The runtime data set is:
+subdirectory (it also searches `./assets` from the working directory). In this repository the
+original v1.1 files live in `assets/KE11/`, so from the repository root pass the directory:
+`build/port/ke_sdl3.exe assets/KE11`. The runtime data set is:
 
 ```text
 KE_ALL.PAL KE_BRICK.BOB KE_DIGIT.BOB KE_END.DIG KE_FILL.BOB KE_FONT.BOB KE_GO.DIG

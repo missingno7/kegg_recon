@@ -1,8 +1,8 @@
 # DOSBox-X screen references
 
 The captures in [reference-captures](reference-captures/) come from the original
-`assets/KE.EXE` and `assets/DOS4GW.EXE`, launched from a temporary writable copy
-of `assets/`. `refshot.py` checks the pinned DOSBox-X executable through
+`assets/KE11/KE.EXE` and `assets/KE11/DOS4GW.EXE`, launched from a temporary writable copy
+of `assets/KE11/`. `refshot.py` checks the pinned DOSBox-X executable through
 `tools/dosbox.py`, uses DOSBox-X's native F11+P PNG capture, and removes the
 scratch copy after the run. Key times use smoke's `ms:hex-scan-code` syntax;
 they are scheduled with DOSBox-X `ADDKEY`. Shot/click times are measured from

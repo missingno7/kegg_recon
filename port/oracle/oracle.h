@@ -20,6 +20,10 @@
 #define KE_ORACLE_H
 #include <stdint.h>
 
+/* Original game files of the release this tree reconstructs (tools/oracle.py GAME_DIR), relative to the
+ * repository root the oracle runs from. */
+#define KE_GAME_DATA_DIR "assets/KE11"
+
 typedef struct OracleEvent {
     uint8_t kind;          /* 'I' in, 'O' out, 'C' cli, 'S' sti, 'N' int */
     uint8_t size;          /* 1, 2, 4 */

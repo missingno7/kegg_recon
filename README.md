@@ -18,7 +18,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 
 | path | content |
 |---|---|
-| `assets/` | original game files (ignored; user supplied) |
+| `assets/` | original game files per release (ignored; user supplied): `assets/KE11/` = v1.1, the release this tree reconstructs (`GAME_DIR` in tools/oracle.py); `assets/KE4/` = v4.0 (1996) |
 | `manifest.json` | the one canonical status file: original identities, functions/regions, status |
 | `src/`, `asm/` | canonical reconstructed C / hand-written assembly (only verified material); 8.3 module names (`ball.c`, `menu.c`, `modplay.asm`, ...), shared types and constants in `src/{hw,vga,gfx,sound,game}.h` (hashes recorded in manifest.json `headers`) |
 | `tools/` | small deterministic tools (see below) |
@@ -32,7 +32,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 
 ```
 git clone <repo> && cd <repo>          # any path (compiles run in a short scratch dir, KEGG_TMP or <drive>:\kgtmp)
-# put the original game files into assets/ (KE.EXE: 210031 bytes, sha256 below; every verifier refuses any other file)
+# put the original v1.1 game files into assets/KE11/ (KE.EXE: 210031 bytes, sha256 below; every verifier refuses any other file)
 python toolchain/install.py --verify   # installs, external runners and capstone against their pins; exit 1 on any problem
 python tools/validate.py --image --fresh   # FULL GATE: every claimed unit/function EXACT, then every object freshly
                                            # compiled (no object cache) and one WLINK run == KE.EXE, raw debt 0
@@ -55,7 +55,7 @@ install lock, Watcom `H/` tree hash). Use `--fresh` to confirm a result for the 
 
 | dependency | location | pin (full SHA-256) | enforced by |
 |---|---|---|---|
-| original `KE.EXE` (oracle) | `assets/KE.EXE` (user supplied, ignored) | `5a465cc78d7ef797934f4a95029a278ff10c1ae547ce0cd067eb8c076f50b7ee` (210031 bytes) | `tools/oracle.py` (check.py, image.py fail closed); also `manifest.json` `original` |
+| original `KE.EXE` v1.1 (oracle) | `assets/KE11/KE.EXE` (user supplied, ignored) | `5a465cc78d7ef797934f4a95029a278ff10c1ae547ce0cd067eb8c076f50b7ee` (210031 bytes) | `tools/oracle.py` (check.py, image.py fail closed); also `manifest.json` `original` |
 | Watcom C/C++32 10.0 GA (compiler `wcc386`, `wlink`, clib3s/math387s/emu387, `wstub`, `H/`) | `C:/tools/watcom-10.0` | tree `5498d143742753b52bdc57c5f76f27d1da224b1996e40ad316fa1a5f681a8157` (2965 files); archive `deaddoomer_WATCOM.zip` `7bf0b04c1d076400bf998a8ad2e2fe1fb7e4d61382b7079b07ed5b282e17a27b` | `install.py --verify`; every launched image (`BINNT/*` stub, `BINB/*` payload, `BIN/wlink.exe`, `BIN/dos4gw.exe`) and each library by `tools/dosrun.py` / `image.py` before use |
 | Borland TASM 3.1 (all `game-asm-tasm31` modules) | `C:/tools/watcom-10.0/BIN/TASM.EXE` | `80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea` | `install.py`, `dosrun.py` per run |
 | DOSBox-X 2022.09.0 (host of `game-c-ot-dos`: `src/timer.c`, `src/picture.c`) | `C:/tools/dosbox-x/dosbox-x.exe` (or `KEGG_DOSBOX_X`) | `b028a4d328302ea270722dec69f3ec3a10ebf76beba72a51970db33a88df2bf6` | `install.py`, `dosbox.py` / `dosrun.py` per run |

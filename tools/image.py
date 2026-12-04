@@ -69,7 +69,7 @@ import omf  # noqa: E402
 import oracle  # noqa: E402
 from omfwrite import ALIGN_BYTES, Obj, ledata_groups  # noqa: E402
 
-ORIG = ROOT / "assets" / "KE.EXE"
+ORIG = oracle.ORIGINAL
 BLOCK = 512
 LIBS = [("clib3s.lib", "LIB386/DOS/clib3s.lib"), ("math387s.lib", "LIB386/math387s.lib"),
         ("emu387.lib", "LIB386/DOS/emu387.lib")]

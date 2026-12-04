@@ -32,7 +32,7 @@ else()
 endif()
 set(KE_ILP32_TOOL "${KE_ROOT}/port/android/tools/ilp32_world.py")
 set(KE_ILP32_DEPS "${KE_ILP32_TOOL}" "${KE_ROOT}/port/tools/gcc_pack_data.py"
-    "${KE_ROOT}/manifest.json" "${KE_ROOT}/assets/KE.EXE")
+    "${KE_ROOT}/manifest.json" "${KE_ROOT}/assets/KE11/KE.EXE")
 file(GLOB KE_ILP32_HEADERS CONFIGURE_DEPENDS "${KE_ROOT}/port/android/ilp32/include/*.h"
      "${KE_ROOT}/port/include/watcom/*.h" "${KE_ROOT}/port/include/*.h" "${KE_ROOT}/port/vhw/vhw.h"
      "${KE_ROOT}/port/asm/*.h")

@@ -119,7 +119,7 @@ static int test_asset_file(const char *name)
     uint32_t size = 0, i;
     int failures = 0;
 
-    snprintf(path, sizeof path, "assets\\%s", name);
+    snprintf(path, sizeof path, KE_GAME_DATA_DIR "/%s", name);
     if (read_asset(path, &data, &size) != 0) {
         fprintf(stderr, "    %s: cannot read %s\n", name, path);
         return 1;
@@ -157,11 +157,11 @@ static int test_synthetic_codec(uint32_t tag, const char *codec)
 static int test_all_assets(void)
 {
     WIN32_FIND_DATAA entry;
-    HANDLE search = FindFirstFileA("assets\\KE_*", &entry);
+    HANDLE search = FindFirstFileA(KE_GAME_DATA_DIR "/KE_*", &entry);
     int failures = 0, files = 0;
 
     if (search == INVALID_HANDLE_VALUE) {
-        fprintf(stderr, "    cannot enumerate assets\\KE_*\n");
+        fprintf(stderr, "    cannot enumerate " KE_GAME_DATA_DIR "/KE_*\n");
         return 1;
     }
     do {
@@ -174,7 +174,7 @@ static int test_all_assets(void)
     failures += test_synthetic_codec(TEST_TAG_COD0, "COD0");
     failures += test_synthetic_codec(TEST_TAG_COD1, "COD1");
     if (files == 0) {
-        fprintf(stderr, "    no assets\\KE_* files found\n");
+        fprintf(stderr, "    no " KE_GAME_DATA_DIR "/KE_* files found\n");
         failures++;
     }
     printf("    compared %d KE_* assets with 32 randomized corruptions each, plus 64 COD0/COD1 inputs\n",

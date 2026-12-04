@@ -26,7 +26,7 @@ supervisor merges all package branches). Build with the mingw32 toolchain:
     cmake -S port -B build/port -G Ninja && cmake --build build/port
     python port/tools/le_export.py            (once, for the oracle image)
 Run every gate from "Common rules" before hand-off (build without new warnings, oracle tests, check_layouts, stub
-generator check, smoke). Original data files are in assets/. Behaviour must match the original: translations are
+generator check, smoke). Original data files are in assets/KE11/. Behaviour must match the original: translations are
 literal and oracle-tested (randomized inputs + a mutation check); virtual hardware follows the real device semantics
 the game relies on. Iterate autonomously; do not ask. Commit on your branch in small logical commits with plain messages. Do not push.
 Final answer <=15 lines: what works (tests/gates results), files changed, src/ PORT: edits, cross-package changes,

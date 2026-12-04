@@ -48,7 +48,7 @@ CODE_OBJ = 1  # LE object holding the compared code (1 = 32-bit code, 2 = 16-bit
 def original():
     global _ORIG
     if _ORIG is None:
-        L = lemod.LE(ROOT / "assets" / "KE.EXE")
+        L = lemod.LE(oracle.ORIGINAL)
         oracle.require_original_bytes(L.data, L.path)  # fail closed: the oracle must be the pinned original
         o = L.objects[CODE_OBJ - 1]
         code = L.object_bytes(o)[:o["vsize"]]

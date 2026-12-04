@@ -34,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import promote as P  # noqa: E402
+import oracle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -107,8 +108,9 @@ def sandbox(argv):
         shutil.copytree(ROOT / d, box / d)
     for f in ("manifest.json",):
         shutil.copyfile(ROOT / f, box / f)
-    (box / "assets").mkdir(parents=True)
-    shutil.copyfile(ROOT / "assets" / "KE.EXE", box / "assets" / "KE.EXE")
+    ke_rel = oracle.ORIGINAL.relative_to(oracle.ROOT)
+    (box / ke_rel).parent.mkdir(parents=True)
+    shutil.copyfile(oracle.ORIGINAL, box / ke_rel)
     shutil.copytree(ROOT / "build" / "pylib", box / "build" / "pylib")
     (box / "plan.json").write_text(json.dumps(plan, indent=1))
     r = subprocess.run([sys.executable, str(box / "tools" / "replan.py"), str(box / "plan.json")], cwd=box)

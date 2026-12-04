@@ -13,7 +13,7 @@ their own copy on first run.
 | Gradle / AGP | 8.12 (wrapper, `android/gradlew.bat`) / 8.7.3 |
 | SDL | 3.4.16 source tree, `C:\tools\download\sdl3\SDL3-3.4.16` (native build and its Java glue) |
 | Python | 3.10+ on `PATH` (the ILP32 world build step; standard library only) |
-| game image | `assets/KE.EXE` and `manifest.json`: the build reproduces the original CONST block from it, exactly as the Windows build does (never packaged separately) |
+| game image | `assets/KE11/KE.EXE` and `manifest.json`: the build reproduces the original CONST block from it, exactly as the Windows build does (never packaged separately) |
 
 Paths can be overridden in `android/gradle.properties`, `~/.gradle/gradle.properties` or with
 `-P`: `sdl3.dir=...`, `ke.python=...` (Python executable for CMake), `ke.abis=arm64-v8a,x86_64`.
@@ -61,7 +61,7 @@ and logcat tag `KryptonEgg`. To re-import, clear the app's storage.
 For the emulator, copy the data from the PC first, e.g.
 ```
 adb shell mkdir -p /sdcard/Download/KryptonEgg
-adb push assets/KE_*.* /sdcard/Download/KryptonEgg/      (MSYS: export MSYS_NO_PATHCONV=1)
+adb push assets/KE11/KE_*.* /sdcard/Download/KryptonEgg/      (MSYS: export MSYS_NO_PATHCONV=1)
 ```
 
 ## Controls

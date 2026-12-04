@@ -17,6 +17,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import oracle  # noqa: E402  (GAME_DIR / ORIGINAL: the original KE.EXE)
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "build" / "pylib"))
@@ -28,7 +31,7 @@ except ImportError:  # pragma: no cover - environment dependent
     CS_ARCH_X86 = CS_MODE_32 = X86_OP_MEM = None
     Cs = None
 
-IMAGE = ROOT / "assets" / "KE.EXE"
+IMAGE = oracle.ORIGINAL
 MANIFEST = ROOT / "manifest.json"
 INVENTORY = ROOT / "build" / "inventory.json"
 

@@ -42,7 +42,7 @@ only the 44 assembly routines are translated (to C, instruction-order faithful).
 set PATH=C:\msys64\mingw32\bin;%PATH%          (bash: export PATH=/c/msys64/mingw32/bin:$PATH)
 cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/port
-build/port/ke_sdl3.exe assets                  # data directory = assets/ (KE_* files)
+build/port/ke_sdl3.exe assets/KE11             # data directory = assets/KE11/ (KE_* files)
 python port/tools/smoke.py                     # scripted start/idle/quit + report
 python port/tools/le_export.py                 # once: build/port/oracle/ke_image.bin
 build/port/oracle/ke_oracle.exe build/port/oracle   # differential + vhw tests
