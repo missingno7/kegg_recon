@@ -41,3 +41,21 @@ Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as 
 - The v1.1 workflow and tools carry over (oracle pinning, LE/OMF readers, check/validate/image, lockstep idea), but
   they assume one game per tree (tools/oracle.py `GAME_DIR`, manifest.json, src/).
 - The SDL3 port's virtual PC would need VESA (linear or banked SVGA), possibly GUS, and CD/resource access for v4.0.
+
+## The v4.0 CD (PROVEN by reading the files; unpacked with build/ke4cd/extract.py, gzip only, nothing executed)
+
+The CD (autorun "Krypton Egg", also Iko San and Dynamite Joe) holds two editions, `krypton/com/cdrom` (commercial)
+and `krypton/share/cdrom` (shareware), each with `ke.rsc` (identical size, 18,450,663 bytes) and gzip'd programs:
+
+| file | commercial | shareware | build |
+|---|---|---|---|
+| `KE.EXE` (DOS, LE) | 499,765 bytes, SHA-256 `358fa25c3eec28b0...` | 449,473 bytes | Watcom C/C++32 (above) |
+| `WKE.EXE` (Win16, NE) | 467,568 bytes | 439,400 bytes | Watcom C/C++16 runtime |
+| `WKE32.EXE` (Win32, PE) | 420,352 bytes | 382,464 bytes | Borland C++ ("Borland C++ - Copyright 1995 Borland Intl.", linker 2.25, CODE/DATA sections); imports KERNEL32, USER32, GDI32, WINMM, WING32 |
+
+- **`assets/KE4/KE.EXE` is not the original.** It differs from the CD's commercial `KE.EXE` in exactly 12 bytes: six
+  `jnz rel32` (`0f 85`) turned into `nop; jmp rel32` (`90 e9`) at file offsets 0x382a7, 0x387ac, 0x3e711, 0x4e346,
+  0x4fe63, 0x5312d (STRONG: a crack of the CD check). A matching reconstruction must target the CD original.
+- Three compilers built one game: the same source compiled for DOS/4GW, Win16 and Win32 gives three independent
+  views of each function (useful to recover source); the Win32 build talks to Windows only through WinG/GDI/WinMM.
+- Borland C++ 4.5x/5.0 (the Win32 toolchain) is not installed under C:/tools.
