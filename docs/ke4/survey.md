@@ -1,7 +1,7 @@
 # Krypton Egg v4.0: first survey
 
 Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as in AGENTS.md. Scripts:
-`build/ke4survey/shared.py`, `fuzzy.py` (survey only, not tools).
+`tools/ke4/shared.py`, `fuzzy.py` (survey scripts; output under build/).
 
 ## Identity (PROVEN by reading the files)
 
@@ -42,13 +42,13 @@ Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as 
   they assume one game per tree (tools/oracle.py `GAME_DIR`, manifest.json, src/).
 - The SDL3 port's virtual PC would need VESA (linear or banked SVGA), possibly GUS, and CD/resource access for v4.0.
 
-## The v4.0 CD (PROVEN by reading the files; unpacked with build/ke4cd/extract.py, gzip only, nothing executed)
+## The v4.0 CD (PROVEN by reading the files; unpacked with tools/ke4/extract.py, gzip only, nothing executed)
 
 The CD (autorun "Krypton Egg", also Iko San and Dynamite Joe) holds two editions, `krypton/com/cdrom` (commercial)
 and `krypton/share/cdrom` (shareware), each with its own `ke.rsc` (commercial 18,450,663 bytes, shareware 18,470,287) and gzip'd programs.
 Copied to `assets/KE4CD/` (ignored): `cd/` is a byte-exact copy of the Krypton Egg files and the CD-root installer,
 `unpacked/{com,share}/` holds every program gunzipped to its stored name, `SHA256SUMS` covers both
-(build/ke4cd/copycd.py). The pristine commercial DOS original is `assets/KE4CD/unpacked/com/KE.EXE`:
+(tools/ke4/copycd.py). The pristine commercial DOS original is `assets/KE4CD/unpacked/com/KE.EXE`:
 
 | file | commercial | shareware | build |
 |---|---|---|---|
