@@ -82,3 +82,18 @@ Win32 ... 1997", "Turbo Link Version 2.0.68.0"):
 - Runtime closer: 105/1853 `CW32.LIB` code segments (11,214 bytes) occur in the game, vs 44 (1,542) for 4.52.
 - **Conclusion (STRONG): the game was built with a release between 4.52 (Aug 1995) and 5.02 (1997), i.e. Borland
   C++ 5.0 or 5.01 (1996)**: its startup is 4.52's plus one store, its runtime is closer to 5.x.
+
+**Borland C++ 5.0 identified (STRONG).** Installed from the user's archive repository
+(`C:/tools/download/borland-cpp-ide`, one release per commit; exported with `git archive`, the repository left
+untouched): 5.0 = commit `68856aab` ("BCD50R1 from own CD dump") -> `C:/tools/bc-5.0` ("Borland C++ 5.0 for Win32
+Copyright (c) 1993, 1996"); 4.5 = `897e9590` -> `C:/tools/bc-4.5`.
+
+| version | `C0W32.OBJ` startup in `WKE32.EXE` | `CW32.LIB` code segments found |
+|---|---|---|
+| 4.5 | no (lacks the `mov [data],edx` store) | 44 / 1,303 (1,542 bytes) |
+| 4.52 | no (same) | 44 / 1,304 (1,542 bytes) |
+| **5.0** | **yes, 121 bytes, fixups masked** | **115 / 1,470 (21,169 bytes)** |
+| 5.02 | no (restructured) | 105 / 1,853 (11,214 bytes) |
+
+5.01 (a 5.0 maintenance release) is not available to test and could share 5.0's startup; compiling probe functions
+with 5.0 and comparing game code will decide whether 5.0 itself reproduces the game.
