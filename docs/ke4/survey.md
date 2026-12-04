@@ -97,3 +97,25 @@ Copyright (c) 1993, 1996"); 4.5 = `897e9590` -> `C:/tools/bc-4.5`.
 
 5.01 (a 5.0 maintenance release) is not available to test and could share 5.0's startup; compiling probe functions
 with 5.0 and comparing game code will decide whether 5.0 itself reproduces the game.
+
+## Cross-build evidence (ke4/tools/crossref.py, 2026-12-05)
+
+| strings (>= 6 chars) | v1.1 DOS | v4 DOS | v4 Win32 | v4 Win16 |
+|---|---|---|---|---|
+| total | 371 | 2,042 | 2,776 | 1,896 |
+| shared with v4 Win32 | 69 | 1,792 | - | 1,813 |
+
+- **v4.0 DOS, Win16 and Win32 are builds of one source base (STRONG):** 1,792 of the DOS build's 2,042 strings
+  (88%) occur in the Win32 build, including all four languages' game texts and the engine's diagnostics. Credits:
+  "PROGRAMMING: MARC BASSINI 1995 WINDOWS / XAVIER KRAL 1995 DOS" (Windows port by Marc Bassini).
+- **v1.1 -> v4.0 is a rewrite on a new engine (STRONG):** 69 shared strings with Win32 (help texts, credits); 195 of
+  1,975 sampled v1.1 data windows reappear in v4 DOS, 22 in Win32; 7/370 functions at byte level (above).
+- **No debug information** in any build (no Borland TD32 / Watcom / CodeView signature).
+- **Original names leak through diagnostics** (PROVEN as strings): the v4 engine ("TOOLKIT") uses `MODULE_Verb`
+  names - `ANM_Play`, `BMP_Remove_Virtual_Screen`, `BMP_Reserve`, `BMP_Rotate`, `CMAP_Cycle`, `CMAP_Mix_Effect`,
+  `CMAP_Spread`, `DIR_Make`, `GOB_Rotate`, `MEM_Free`, `TMR_Function_Add`, `Scroll_Reserve`, `Scroll_Free`,
+  `Setup_Read`, `Screen_Get_Address`, `Rectangle_Backup`, `Line_Draw_Half`, `Gradient_Fill`, `Loop_Per_MS`,
+  `MS_Per_Frame` (20 in WKE32.EXE). v1.1 leaks `Init_keyb_manager`, `Init_vbl_manager`, `X_mem`, `B_mem`.
+- **Two oracles for one source:** the shared (non-platform) C should rebuild both the DOS build (Watcom 10.0a,
+  installed and pinned) and the Win32 build (Borland C++ 5.0); a function that matches under both compilers is
+  doubly constrained.
