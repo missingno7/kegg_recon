@@ -1,7 +1,7 @@
 # Krypton Egg v4.0: first survey
 
 Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as in AGENTS.md. Scripts:
-`tools/ke4/shared.py`, `fuzzy.py` (survey scripts; output under build/).
+`ke4/tools/shared.py`, `fuzzy.py` (survey scripts; output under build/).
 
 ## Identity (PROVEN by reading the files)
 
@@ -42,13 +42,13 @@ Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as 
   they assume one game per tree (tools/oracle.py `GAME_DIR`, manifest.json, src/).
 - The SDL3 port's virtual PC would need VESA (linear or banked SVGA), possibly GUS, and CD/resource access for v4.0.
 
-## The v4.0 CD (PROVEN by reading the files; unpacked with tools/ke4/extract.py, gzip only, nothing executed)
+## The v4.0 CD (PROVEN by reading the files; unpacked with ke4/tools/extract.py, gzip only, nothing executed)
 
 The CD (autorun "Krypton Egg", also Iko San and Dynamite Joe) holds two editions, `krypton/com/cdrom` (commercial)
 and `krypton/share/cdrom` (shareware), each with its own `ke.rsc` (commercial 18,450,663 bytes, shareware 18,470,287) and gzip'd programs.
 Copied to `assets/KE4CD/` (ignored): `cd/` is a byte-exact copy of the Krypton Egg files and the CD-root installer,
 `unpacked/{com,share}/` holds every program gunzipped to its stored name, `SHA256SUMS` covers both
-(tools/ke4/copycd.py). The pristine commercial DOS original is `assets/KE4CD/unpacked/com/KE.EXE`:
+(ke4/tools/copycd.py). The pristine commercial DOS original is `assets/KE4CD/unpacked/com/KE.EXE`:
 
 | file | commercial | shareware | build |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Copied to `assets/KE4CD/` (ignored): `cd/` is a byte-exact copy of the Krypton E
 Installed from the user's CD image (`C:/tools/download/Borland C++ 4.52/BCPP4_52.ISO`, the uncompressed `BC45` tree
 extracted to `C:/tools/bc-4.52`; a `+` in the path breaks TLINK response files). `BCC32.EXE`: "Borland C++ 4.52
 for Win32"; `TLINK32.EXE`: "Turbo Link Version 1.50 for Win32". tools/omf.py now reads Borland virtual segments
-(VIRDEF) and tools/ke4/pescan.py scans PE sections.
+(VIRDEF) and ke4/tools/pescan.py scans PE sections.
 
 - **Not the exact toolchain (PROVEN for the startup module).** `WKE32.EXE`'s entry code matches 4.52's
   `C0W32.OBJ` (`c0ntw.ASM`) except one extra instruction, `mov [data],edx` (`89 15 ...`) after `mov edx,fs:[4]`.

@@ -2,7 +2,7 @@
 
     python toolchain/install.py --verify            # check every install, external runner and python dependency
     python toolchain/install.py --verify --quick    # installs: key files only (no full-tree hashes)
-    python toolchain/install.py --install wc100a    # (re)create an install from its pinned source archive
+    python toolchain/install.py --install wc100a    # (re)create an install from its pinned source archive or git commit
     python toolchain/install.py --lock wc100a       # (re)compute tree hash + key file hashes into the JSON
 
 Installs live outside the repository (default C:/tools, override with KEGG_TOOLS).
@@ -145,15 +145,22 @@ def do_install(name, cfg):
     inst = cfg["installs"][name]
     src = inst["source"]
     archive = tools_root() / src["local"]
-    if sha256(archive) != src["sha256"]:
-        raise SystemExit(f"source archive hash mismatch: {archive}")
     dest = install_dir(name, cfg)
     if dest.exists():
         raise SystemExit(f"{dest} exists; remove it first")
-    with tempfile.TemporaryDirectory(dir=tools_root()) as tmp:
-        subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive)], check=True, stdout=subprocess.DEVNULL)
-        sub = Path(tmp) / src.get("subdir", "")
-        shutil.move(str(sub), str(dest))
+    if src.get("git_commit"):
+        # a pinned commit of a local git repository: its whole tree, verbatim (the repository is not modified)
+        dest.mkdir(parents=True)
+        tar = subprocess.run(["git", "-C", str(archive), "archive", src["git_commit"]], check=True,
+                             capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", str(dest)], input=tar, check=True)
+    else:
+        if sha256(archive) != src["sha256"]:
+            raise SystemExit(f"source archive hash mismatch: {archive}")
+        with tempfile.TemporaryDirectory(dir=tools_root()) as tmp:
+            subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive)], check=True, stdout=subprocess.DEVNULL)
+            sub = Path(tmp) / src.get("subdir", "")
+            shutil.move(str(sub), str(dest))
     for rel, new in src.get("renames", {}).items():
         (dest / rel).rename(dest / new)
     ok, msg = verify(name, cfg)

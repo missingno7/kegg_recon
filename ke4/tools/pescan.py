@@ -1,6 +1,6 @@
 """libscan for Win32 PE images: find OMF library code segments (fixups masked) in a PE code section.
 
-    python tools/ke4/pescan.py IMAGE.EXE LIB.LIB [...] [--section CODE] [--json OUT]
+    python ke4/tools/pescan.py IMAGE.EXE LIB.LIB [...] [--section CODE] [--json OUT]
 
 Same matching as tools/libscan.py (OMF fixup fields masked, anchored on the longest unmasked run); the haystack is
 the named section's raw data instead of an LE object. A hit is evidence of library identity, not a proof.
@@ -12,7 +12,7 @@ import struct
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import libscan  # noqa: E402
 import omf  # noqa: E402
 

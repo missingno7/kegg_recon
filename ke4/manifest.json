@@ -1,0 +1,80 @@
+{
+ "format": "kegg-ke4-1",
+ "note": "Krypton Egg 4.0 for Win32 (WKE32.EXE), commercial edition. Status file of the ke4/ matching tree; ke4/README.md.",
+ "original": {
+  "WKE32.EXE": {
+   "path": "assets/KE4CD/unpacked/com/WKE32.EXE",
+   "size": 420352,
+   "sha256": "3b7b6288f30d10cf5e2f6de0eb8724509d33014f848e243d25d1784286339efe",
+   "source": "gunzip of assets/KE4CD/cd/krypton/com/cdrom/WKE32.EX_ (the v4.0 CD)",
+   "source_sha256": "4e26ad27c64ad0f928d227fc8dd643e37807f3ad4355138c4469e86514586a49"
+  }
+ },
+ "toolchain": {
+  "install": "bc50",
+  "product": "Borland C++ 5.0 for Win32",
+  "evidence": "docs/ke4/survey.md (startup C0W32.OBJ exact, CW32.LIB best match)"
+ },
+ "profiles": {
+  "game": {
+   "flags": [
+    "-O2"
+   ],
+   "status": "hypothesis",
+   "evidence": "ke4/probes: 5 game functions EXACT; frameless functions need -k- or optimisation, the register-variable loop (0xf430) needs -O1/-O2/-Ox with register variables; -O1, -O2 and -Ox are not yet separated"
+  }
+ },
+ "layout": {
+  "code": [
+   "0x1000",
+   "0x4aa00"
+  ],
+  "startup": [
+   "0x1000",
+   "0x1079"
+  ],
+  "game_code": [
+   "0x1079",
+   "0x42b9c"
+  ],
+  "runtime": [
+   "0x42b9c",
+   "0x4aa00"
+  ],
+  "evidence": "ke4/tools/inventory.py: Borland C++ 5.0 runtime segments >= 24 bytes start at 0x42b9c"
+ },
+ "probes": [
+  {
+   "file": "ke4/probes/p8fa4.c",
+   "func": "f8fa4",
+   "rva": "0x8fa4",
+   "verdict": "EXACT"
+  },
+  {
+   "file": "ke4/probes/p2f0c.c",
+   "func": "f2f0c",
+   "rva": "0x2f0c",
+   "verdict": "EXACT"
+  },
+  {
+   "file": "ke4/probes/p198a8.c",
+   "func": "f198a8",
+   "rva": "0x198a8",
+   "verdict": "EXACT"
+  },
+  {
+   "file": "ke4/probes/p27170.c",
+   "func": "f27170",
+   "rva": "0x27170",
+   "verdict": "EXACT"
+  },
+  {
+   "file": "ke4/probes/pf430.c",
+   "func": "ff430",
+   "rva": "0xf430",
+   "verdict": "EXACT"
+  }
+ ],
+ "functions": [],
+ "units": []
+}

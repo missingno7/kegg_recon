@@ -291,6 +291,54 @@
    "key_files": {
     "TASM.EXE": "80534cd6a1e2c2b4376ae3f21954c6dbfa77a6998d5e0bf8b8bee6153f3174ea"
    }
+  },
+  "bc50": {
+   "product": "Borland C++ 5.0 for Win32 (BCC32 banner 'Borland C++ 5.0 for Win32 Copyright (c) 1993, 1996'); toolchain of Krypton Egg 4.0 for Win32 (WKE32.EXE), docs/ke4/survey.md",
+   "status": "candidate",
+   "dir": "bc-5.0",
+   "source": {
+    "origin": "https://github.com/earthsiege2/borland-cpp-ide commit 68856aab0269a3f2ccc314c2b54380ed3979bf12 ('Commit BCD50R1 from own CD dump': the IDE directory of the Borland C++ 5.0 CD, no setup program run)",
+    "local": "download/borland-cpp-ide",
+    "git_commit": "68856aab0269a3f2ccc314c2b54380ed3979bf12",
+    "derivation": "git archive <commit> | tar -x (the whole commit tree verbatim); the install path must not contain '+' (TLINK response-file continuation)"
+   },
+   "hosts": {
+    "bcc32": {
+     "nt": "BIN/BCC32.EXE"
+    },
+    "tlink32": {
+     "nt": "BIN/TLINK32.EXE"
+    },
+    "tlib": {
+     "nt": "BIN/TLIB.EXE"
+    },
+    "tdump": {
+     "nt": "BIN/TDUMP.EXE"
+    },
+    "implib": {
+     "nt": "BIN/IMPLIB.EXE"
+    },
+    "brc32": {
+     "nt": "BIN/BRC32.EXE"
+    }
+   },
+   "env": {},
+   "key_files": {
+    "BIN/BCC32.EXE": "30740914bef525244166b5920cb404f27b3f7ef875c091f1088d8b47ac491ee5",
+    "BIN/TLINK32.EXE": "811f05efdf6e7c3b3a18f3783f1690dca56c6351b698491bac809fbbb354c616",
+    "BIN/RLINK32.DLL": "dcdb3e8ffb99c46fe7ef91e2ca749072cf040027e91cd77a774e0ade8f3f69f2",
+    "BIN/TLIB.EXE": "907b6acb367001991727b10b73e939fcde242eb6e648c24f153cfdc8544301fc",
+    "BIN/TDUMP.EXE": "88ade3e70b1dde82179d9b59e8aca2b18bc7629e9992902019fe72583a673783",
+    "BIN/IMPLIB.EXE": "42214c74533b5b72f0c4bfe7651c8d7b6896958db034e291ecbe9678d8d7030d",
+    "BIN/BRC32.EXE": "9bb1fedbeec99f3c22cada2ac3bf6da23bcce0b1ca2b2bf801d2ec869ba32320",
+    "BIN/BRCC32.EXE": "d922e6d51fa82189c0e88a4f52b129b25398be4477453a5c3142b270d0446aac",
+    "LIB/C0W32.OBJ": "131dd0c398a79a68e79dd21b0b9b498f1fa6c986f4d390e686fa6b274e47ab64",
+    "LIB/CW32.LIB": "98c57d814c7b38191670edda36b67ad636c73313e4cd030ff7bf785ed6f44103",
+    "LIB/CW32MT.LIB": "238e1e61925a956480cf2b4937903f2c556d4973e2dffff7e83e002f0eb485f5",
+    "LIB/IMPORT32.LIB": "fbea7a2ac0f8ed1542b6d328ee43877d1e3d9b36b426672fff65d9adb2ac1cbe"
+   },
+   "tree_sha256": "e5a086f9aa0b90d4c7347a75498ebcc6a5f0b9d3b9b8d8fb30b69cc7327f4c99",
+   "tree_files": 6869
   }
  },
  "pending": {

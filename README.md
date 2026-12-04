@@ -26,6 +26,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 | `docs/` | `evidence.md` (hypothesis register), `bootstrap.md` (lessons from earlier projects) |
 | `build/` | everything generated, worker scratch dirs (ignored) |
 | `port/` | Windows/SDL3 port over a small virtual PC (reads `src/`, never edits it) - docs/port/architecture.md, docs/port/building.md |
+| `ke4/` | Krypton Egg 4.0 for Win32 (`WKE32.EXE`, Borland C++ 5.0): matching tree in progress, its own manifest and tools; `ke4/wing32/` runs the original on modern Windows - ke4/README.md, docs/ke4/survey.md |
 | `port/android/`, `android/` | Android build (ILP32 game world, loader, touch input, Gradle app) - docs/android/architecture.md, docs/android/building.md |
 
 ## Reproduce

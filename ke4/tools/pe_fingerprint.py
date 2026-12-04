@@ -1,6 +1,6 @@
 """Fingerprint the toolchain of a Win32 PE (WKE32.EXE): all imports by DLL, toolchain strings, C++ runtime traces.
 
-    python tools/ke4/pe_fingerprint.py [assets/KE4CD/unpacked/com/WKE32.EXE]
+    python ke4/tools/pe_fingerprint.py [assets/KE4CD/unpacked/com/WKE32.EXE]
 """
 import re
 import struct
