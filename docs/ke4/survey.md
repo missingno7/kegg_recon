@@ -45,7 +45,10 @@ Release under study: `assets/KE4/` (user supplied, ignored). Evidence levels as 
 ## The v4.0 CD (PROVEN by reading the files; unpacked with build/ke4cd/extract.py, gzip only, nothing executed)
 
 The CD (autorun "Krypton Egg", also Iko San and Dynamite Joe) holds two editions, `krypton/com/cdrom` (commercial)
-and `krypton/share/cdrom` (shareware), each with `ke.rsc` (identical size, 18,450,663 bytes) and gzip'd programs:
+and `krypton/share/cdrom` (shareware), each with its own `ke.rsc` (commercial 18,450,663 bytes, shareware 18,470,287) and gzip'd programs.
+Copied to `assets/KE4CD/` (ignored): `cd/` is a byte-exact copy of the Krypton Egg files and the CD-root installer,
+`unpacked/{com,share}/` holds every program gunzipped to its stored name, `SHA256SUMS` covers both
+(build/ke4cd/copycd.py). The pristine commercial DOS original is `assets/KE4CD/unpacked/com/KE.EXE`:
 
 | file | commercial | shareware | build |
 |---|---|---|---|
