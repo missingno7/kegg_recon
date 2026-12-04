@@ -1,8 +1,8 @@
-# Historical cleanup (pre-freeze) — worker instructions
+# Historical cleanup — worker instructions
 
 Goal: the cleanest, most understandable representation of the original program that still rebuilds the original
-`KE.EXE` exactly. This is NOT the port: no platform abstraction, no SDL concepts in these sources. The frozen result
-(tag `historical-exact-clean-v1`) becomes the behavioural oracle for a separate `portable-sdl3` branch.
+`KE.EXE` exactly. This is NOT the port: no platform abstraction, no SDL concepts in these sources. The result is the
+behavioural oracle for the SDL3 port (port/), which reads `src/` but never edits it.
 
 Read first: README.md, AGENTS.md, docs/evidence.md, docs/compiler-notes.md (object layout, _BSS order, control-flow
 layouts), docs/naming.md (rename mechanics). Current debt: `python tools/debt.py` (`--unit ID`, `--list addr|raw|hw`).

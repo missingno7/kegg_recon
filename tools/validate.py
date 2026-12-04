@@ -2,7 +2,7 @@
 
     python tools/validate.py [--quiet] [-j N] [--host dosbox] [--image [--fresh]]
         # --image: also the whole-image WLINK build (tools/image.py --mode canonical)
-        # --fresh: the image build reads no object cache, every object is compiled in this run (the freeze gate:
+        # --fresh: the image build reads no object cache, every object is compiled in this run (the full gate:
         #          python tools/validate.py --image --fresh)
 
 Also checks manifest consistency: sorted non-overlapping extents, source hashes, unique names.

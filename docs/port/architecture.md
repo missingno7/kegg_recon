@@ -1,7 +1,6 @@
 # SDL3 port architecture (P0 foundation)
 
-Branch `portable-sdl3`, started from tag `historical-exact-clean-v1` (the byte-exact
-reconstruction, docs/freeze.md). Status markers follow AGENTS.md: **PROVEN** (checked by a
+The port runs on the byte-exact reconstruction in `src/` (docs/verification.md) without editing it. Status markers follow AGENTS.md: **PROVEN** (checked by a
 tool or test named here), **STRONG** (consistent evidence), **HYPOTHESIS**.
 
 ## Rule: original game code, mechanical conversions only (set by the project owner)

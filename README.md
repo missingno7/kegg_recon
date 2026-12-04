@@ -6,7 +6,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 **Status.** Three layers, each depending only on the one before it:
 1. **Matching reconstruction** (`src/`, `asm/`, `tools/`, `manifest.json`, `toolchain/`): readable, semantically
    named C and assembly that the historical toolchain rebuilds into `KE.EXE` byte for byte (SHA-256
-   `5a465cc7…50b7ee`, 71 objects, zero raw debt; first frozen as `historical-exact-clean-v1`, docs/freeze.md).
+   `5a465cc7…50b7ee`, 71 objects, zero raw debt; verification record: docs/verification.md).
    Types: docs/types.md; remaining historical oddities: docs/unresolved.md.
 2. **SDL3 port** (`port/`, docs/port/): the original game code on a small virtual PC with an SDL3 host (Windows,
    32-bit). It never edits `src/`: `port/tools/port_src.py` applies its 11 reviewed `PORT:` line edits to a build
@@ -34,7 +34,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 git clone <repo> && cd <repo>          # any path (compiles run in a short scratch dir, KEGG_TMP or <drive>:\kgtmp)
 # put the original game files into assets/ (KE.EXE: 210031 bytes, sha256 below; every verifier refuses any other file)
 python toolchain/install.py --verify   # installs, external runners and capstone against their pins; exit 1 on any problem
-python tools/validate.py --image --fresh   # FREEZE GATE: every claimed unit/function EXACT, then every object freshly
+python tools/validate.py --image --fresh   # FULL GATE: every claimed unit/function EXACT, then every object freshly
                                            # compiled (no object cache) and one WLINK run == KE.EXE, raw debt 0
 python tests/run.py                    # verifier self-tests (negatives, positives, isolated whole-image negative)
 python tools/status.py                 # progress and raw-debt accounting
@@ -49,7 +49,7 @@ python port/android/tools/lockstep64.py --frames 1100 --click-every 100:60:150:8
 
 `python tools/validate.py --image` (without `--fresh`) is the fast iteration gate: it reuses
 `build/image/objcache` objects whose sidecar metadata re-verifies (source hash, profile, launched tool hashes,
-install lock, Watcom `H/` tree hash). Only `--fresh` is used to freeze or to accept a toolchain change.
+install lock, Watcom `H/` tree hash). Use `--fresh` to confirm a result for the record or to accept a toolchain change.
 
 ### External dependencies (all pinned; nothing is fetched automatically)
 

@@ -2,7 +2,7 @@
 
 ## Goal and principle
 
-The frozen historical source (`historical-exact-clean-v1`) is the behavioral oracle. The portable branch keeps the original game code and replaces the DOS platform underneath it. This map is a proposal for that separate branch; it does not add platform abstractions or SDL concepts to the historical tree.
+The byte-exact historical source (`src/`, docs/verification.md) is the behavioral oracle. The port keeps the original game code and replaces the DOS platform underneath it. This map is a proposal for that separate branch; it does not add platform abstractions or SDL concepts to the historical tree.
 
 Function identity is the manifest `(object, start)` pair, not a symbol name. The JSON map contains all 378 manifest functions. `python tools/portmap.py --refresh` updates names, units, and source paths after renames. Addresses below are historical object offsets.
 

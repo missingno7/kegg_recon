@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = Path("D:/kgw")
 
 PROMPT = """Repo worktree: {wt} (git branch `port/{name}`, created from `portable-sdl3`). Project: SDL3 Windows port of the
-1994 DOS game Krypton Egg. The historical byte-exact source is frozen at tag `historical-exact-clean-v1`; this branch
+1994 DOS game Krypton Egg. The historical byte-exact source is src/ (never edited by the port; PORT: edits live in port/tools/port_src.py); this branch
 runs that original code on a "virtual PC" (port/vhw) under SDL3, with the TASM modules translated to C and verified
 against the original machine code executed natively (port/oracle).
 

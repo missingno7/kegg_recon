@@ -4,7 +4,7 @@
     python tools/image.py --mode raw         # all game code/data raw (only runtime libraries + stub real)
     python tools/image.py --mode canonical --no-predict     # link every canonical source even if predicted to differ
     python tools/image.py --exclude fn:f_3b2 --exclude unit:T11     # force items to raw debt
-    python tools/image.py --fresh            # no object-cache reads: compile/assemble every object (freeze gate)
+    python tools/image.py --fresh            # no object-cache reads: compile/assemble every object (full gate)
 
 Output (build/image/<mode>/): objs/*.obj, ke.lnk, ke.exe, ke.map, report.json; a summary is printed.
 Exit status 0 iff the linked ke.exe is byte-identical to assets/KE.EXE (which must itself have the pinned
@@ -15,7 +15,7 @@ the profile, the hashes of every launched compiler/assembler image and runner (c
 tools/dosrun.py), the install identity (toolchain.json tree/key hashes), the Watcom H/ header tree and the compile
 code path; each entry has a .json sidecar that is re-verified (key, source hash, identity, object SHA-256) before
 use, otherwise the object is recompiled.  `--fresh` reads nothing from the cache (every object is compiled into
-the run's private fresh/ directory); the freeze gate is `python tools/validate.py --image --fresh`.
+the run's private fresh/ directory); the full gate is `python tools/validate.py --image --fresh`.
 
 Link plan (one WLINK 10.0 GA run through tools/dosrun.py): game objects in address order (canonical units,
 per-function objects and asm modules where admitted, RAW DEBT objects elsewhere; raw data carriers placed so
@@ -1702,7 +1702,7 @@ def main(argv):
                     help="DIAGNOSTIC: replace per-routine obj1 asm items with modules.json candidates from DIR "
                          "(writes a separate *-asmmodules image report)")
     ap.add_argument("--fresh", action="store_true",
-                    help="no object-cache reads: compile/assemble every object in this run (the freeze gate)")
+                    help="no object-cache reads: compile/assemble every object in this run (the full gate)")
     args = ap.parse_args(argv[1:])
     if args.asm_whatif and args.asm_modules:
         ap.error("--asm-whatif and --asm-modules are mutually exclusive")
