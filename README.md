@@ -3,9 +3,16 @@
 Reconstruct source for `KE.EXE` (Watcom C/C++32 10.0-era, DOS/4GW LE executable) that the historical
 toolchain rebuilds into the original bytes — ultimately a byte-identical executable from one WLINK run.
 
-**Status: frozen historical oracle (`historical-exact-clean-v1`).** The cleaned, semantically named source rebuilds
-`KE.EXE` byte for byte (SHA-256 `5a465cc7…50b7ee`) from 71 objects with zero raw debt — see docs/freeze.md. Types:
-docs/types.md; remaining historical oddities: docs/unresolved.md; SDL3 migration map: docs/porting.md.
+**Status.** Three layers, each depending only on the one before it:
+1. **Matching reconstruction** (`src/`, `asm/`, `tools/`, `manifest.json`, `toolchain/`): readable, semantically
+   named C and assembly that the historical toolchain rebuilds into `KE.EXE` byte for byte (SHA-256
+   `5a465cc7…50b7ee`, 71 objects, zero raw debt; first frozen as `historical-exact-clean-v1`, docs/freeze.md).
+   Types: docs/types.md; remaining historical oddities: docs/unresolved.md.
+2. **SDL3 port** (`port/`, docs/port/): the original game code on a small virtual PC with an SDL3 host (Windows,
+   32-bit). It never edits `src/`: `port/tools/port_src.py` applies its 11 reviewed `PORT:` line edits to a build
+   copy. Accuracy gate: `port/tools/lockstep.py` runs the original machine code and the port side by side.
+3. **Android** (`port/android/`, `android/`, docs/android/): the same game world as 32-bit-pointer code inside a
+   64-bit app (arm64-v8a, x86_64), checked against the Windows port by `lockstep64.py`.
 
 ## Layout
 
@@ -18,7 +25,8 @@ docs/types.md; remaining historical oddities: docs/unresolved.md; SDL3 migration
 | `toolchain/` | `toolchain.json` (pinned installs, hashes, provenance, profiles), `install.py` |
 | `docs/` | `evidence.md` (hypothesis register), `bootstrap.md` (lessons from earlier projects) |
 | `build/` | everything generated, worker scratch dirs (ignored) |
-| `port/` | branch `portable-sdl3`: Windows/SDL3 port over a small virtual PC - docs/port/architecture.md, docs/port/workpackages.md |
+| `port/` | Windows/SDL3 port over a small virtual PC (reads `src/`, never edits it) - docs/port/architecture.md, docs/port/building.md |
+| `port/android/`, `android/` | Android build (ILP32 game world, loader, touch input, Gradle app) - docs/android/architecture.md, docs/android/building.md |
 
 ## Reproduce
 
@@ -30,6 +38,13 @@ python tools/validate.py --image --fresh   # FREEZE GATE: every claimed unit/fun
                                            # compiled (no object cache) and one WLINK run == KE.EXE, raw debt 0
 python tests/run.py                    # verifier self-tests (negatives, positives, isolated whole-image negative)
 python tools/status.py                 # progress and raw-debt accounting
+```
+
+Port and Android gates (after the matching gate; build steps in docs/port/building.md, docs/android/building.md):
+```
+cmake -S port -B build/port -G Ninja && cmake --build build/port     # MSYS2 mingw32 + SDL3 i686
+python port/tools/lockstep.py --frames 1100 --click-every 100:60:150:82:400 [--sound]   # NO DIVERGENCE
+python port/android/tools/lockstep64.py --frames 1100 --click-every 100:60:150:82:400   # emulator; NO DIVERGENCE
 ```
 
 `python tools/validate.py --image` (without `--fresh`) is the fast iteration gate: it reuses
