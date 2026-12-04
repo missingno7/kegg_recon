@@ -119,3 +119,19 @@ with 5.0 and comparing game code will decide whether 5.0 itself reproduces the g
 - **Two oracles for one source:** the shared (non-platform) C should rebuild both the DOS build (Watcom 10.0a,
   installed and pinned) and the Win32 build (Borland C++ 5.0); a function that matches under both compilers is
   doubly constrained.
+
+## Two oracles in practice (2026-12-05)
+
+Win32 `WKE32.EXE` is the target; shared code is also checked against the DOS build (`ke4/tools/dos.py`: Watcom
+10.0a via tools/dosrun.py, the candidate is searched in the DOS code object since addresses differ; a hit needs equal
+bytes outside fixups, absolute fixups exactly on LE fixups, no LE fixup under a call, and consistent targets per name).
+- The register-variable loop probe (Win32 `0xf430`) is FOUND once in the DOS build (code offset `0x32311`) with
+  Watcom `-3s -s` (also `-ox`, `-oil`, `-ol`, `-oe`; not `-ot`, `-oneatx`, `-otexan`, `-os`): one C source, two
+  compilers, both exact. Profile `dos` = `-3s -s` (HYPOTHESIS).
+- Three probes are not found under any tested option set; the DOS code passes some arguments in registers
+  (`mov ebp,[...]; call`) and others on the stack, so per-function calling conventions (`#pragma aux`) or
+  build-specific source must be examined per counterpart.
+- `ke4/tools/pairs.py` pairs functions through strings referenced from code in both builds: 817 strings are unique
+  in both, 82 referenced directly from Win32 code; 55 Win32 functions get a consistent DOS counterpart region. Most
+  game text is reached through pointer tables (to follow next), and callees of paired functions can be paired by
+  call order.

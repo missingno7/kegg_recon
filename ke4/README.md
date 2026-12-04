@@ -26,7 +26,7 @@ configuration file and a clean environment.
 ## Verifying a function
 
 ```
-python ke4/tools/check.py CAND.c FUNC RVA --profile game
+python ke4/tools/ke4check.py CAND.c FUNC RVA --profile game
 ```
 
 EXACT requires every byte outside fixup fields to match, every absolute fixup to sit on a relocation of the original

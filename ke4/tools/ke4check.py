@@ -1,6 +1,6 @@
 """Strict per-function check: does a C candidate, compiled by the pinned Borland C++ 5.0, reproduce the original?
 
-    python ke4/tools/check.py CAND.c FUNC RVA [--profile NAME | --flags "-O2 -k-"] [--end RVA]
+    python ke4/tools/ke4check.py CAND.c FUNC RVA [--profile NAME | --flags "-O2 -k-"] [--end RVA]
 
 FUNC is the C name in CAND.c (public `_FUNC` in the object, cdecl), RVA the original start in WKE32.EXE. The
 original extent is the candidate's size (or --end). Verdict:

@@ -1,6 +1,6 @@
 {
  "format": "kegg-ke4-1",
- "note": "Krypton Egg 4.0 for Win32 (WKE32.EXE), commercial edition. Status file of the ke4/ matching tree; ke4/README.md.",
+ "note": "Krypton Egg 4.0, commercial edition: Win32 WKE32.EXE (Borland C++ 5.0, primary) and DOS KE.EXE (Watcom 10.0a, second oracle for the shared sources). Status file of the ke4/ matching tree; ke4/README.md.",
  "original": {
   "WKE32.EXE": {
    "path": "assets/KE4CD/unpacked/com/WKE32.EXE",
@@ -8,6 +8,14 @@
    "sha256": "3b7b6288f30d10cf5e2f6de0eb8724509d33014f848e243d25d1784286339efe",
    "source": "gunzip of assets/KE4CD/cd/krypton/com/cdrom/WKE32.EX_ (the v4.0 CD)",
    "source_sha256": "4e26ad27c64ad0f928d227fc8dd643e37807f3ad4355138c4469e86514586a49"
+  },
+  "KE.EXE": {
+   "path": "assets/KE4CD/unpacked/com/KE.EXE",
+   "size": 499765,
+   "sha256": "358fa25c3eec28b0eacce7210aae3292db1535cb40284dd65c16a7ffd4dad22d",
+   "source": "gunzip of assets/KE4CD/cd/krypton/com/cdrom/KE.EX_ (DOS/4GW build of the same v4.0 sources; assets/KE4/KE.EXE is a cracked copy)",
+   "source_sha256": "7fe225822ddb8c1711184c3f2af806d199aeaf9b2c3af274dd3634ad4ecbad3d",
+   "role": "second oracle: shared (non-platform) C must also rebuild this with Watcom C/C++32 10.0a"
   }
  },
  "toolchain": {
@@ -22,6 +30,14 @@
    ],
    "status": "hypothesis",
    "evidence": "ke4/probes: 5 game functions EXACT; frameless functions need -k- or optimisation, the register-variable loop (0xf430) needs -O1/-O2/-Ox with register variables; -O1, -O2 and -Ox are not yet separated"
+  },
+  "dos": {
+   "flags": [
+    "-3s",
+    "-s"
+   ],
+   "status": "hypothesis",
+   "evidence": "ke4/tools/dos.py: probe ff430 (Win32 0xf430) FOUND once in the DOS code object (offset 0x32311) with -3s -s, also with -ox/-oil/-ol/-oe (not -ot/-oneatx/-otexan/-os); f8fa4 AMBIGUOUS (too short); f2f0c, f198a8, f27170 not found under any tested set. The DOS code mixes stack and register argument passing (per-function #pragma aux likely), so counterparts must be compared individually (ke4/tools/pairs.py)."
   }
  },
  "layout": {
@@ -76,5 +92,10 @@
   }
  ],
  "functions": [],
- "units": []
+ "units": [],
+ "toolchain_dos": {
+  "install": "wc100a",
+  "product": "WATCOM C/C++32 10.0a",
+  "evidence": "docs/ke4/survey.md (CLIB3S 10.0a best match)"
+ }
 }
