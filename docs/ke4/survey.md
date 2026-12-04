@@ -62,3 +62,17 @@ Copied to `assets/KE4CD/` (ignored): `cd/` is a byte-exact copy of the Krypton E
 - Three compilers built one game: the same source compiled for DOS/4GW, Win16 and Win32 gives three independent
   views of each function (useful to recover source); the Win32 build talks to Windows only through WinG/GDI/WinMM.
 - Borland C++ 4.5x/5.0 (the Win32 toolchain) is not installed under C:/tools.
+
+## Win32 toolchain: Borland C++ 4.52 tested (2026-12-04)
+
+Installed from the user's CD image (`C:/tools/download/Borland C++ 4.52/BCPP4_52.ISO`, the uncompressed `BC45` tree
+extracted to `C:/tools/bc-4.52`; a `+` in the path breaks TLINK response files). `BCC32.EXE`: "Borland C++ 4.52
+for Win32"; `TLINK32.EXE`: "Turbo Link Version 1.50 for Win32". tools/omf.py now reads Borland virtual segments
+(VIRDEF) and tools/ke4/pescan.py scans PE sections.
+
+- **Not the exact toolchain (PROVEN for the startup module).** `WKE32.EXE`'s entry code matches 4.52's
+  `C0W32.OBJ` (`c0ntw.ASM`) except one extra instruction, `mov [data],edx` (`89 15 ...`) after `mov edx,fs:[4]`.
+  Only 44/1304 `CW32.LIB` code segments (1,542 bytes) occur in the code section (`CW32MT.LIB` 43).
+- The PE linker version field (2.25) is also what TLINK32 1.50 writes, so it does not separate versions.
+- Next candidates: Borland C++ 5.0 / 5.01 / 5.02 (1996) and the original 4.5. Turbo C++ 4.5 for Windows (also
+  supplied) has no 32-bit compiler.

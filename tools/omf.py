@@ -3,7 +3,9 @@
 Pure data: turns .OBJ/.LIB bytes into modules with segments (bytes + coverage),
 fixups, publics, externs.  Unsupported records are kept and reported, never
 silently dropped.  Handles Phar Lap "Easy OMF-386" modules (COMENT class 0xAA),
-which carry 32-bit fields inside 16-bit record types.
+which carry 32-bit fields inside 16-bit record types, and Borland virtual segments (VIRDEF: a COMDEF whose data
+type 1..0x5F names the base segment; LEDATA/LIDATA/FIXUPP address it as segment index 0x4000 + its extern index,
+one per function/table so TLINK can drop unused ones), which become ordinary segments here.
 
     python tools/omf.py FILE.OBJ          # JSON summary of each module
     python tools/omf.py FILE.LIB --list   # module names + public names
@@ -66,6 +68,7 @@ class Module:
         self.unsupported = {}
         self.easy = False
         self.records = 0
+        self.vmap = {}                 # Borland VIRDEF segment index (0x4000 + extern index) -> segments index
 
     def target_name(self, f: Fixup):
         m, d = f.target
@@ -199,6 +202,12 @@ def parse_module(data: bytes, pos: int = 0):
                 else:
                     sz = _clen(r)
                 m.externs.append(n); m.comdefs.append({"name": n, "type": dt, "size": sz})
+                if 1 <= dt <= 0x5F and dt < len(m.segments) and m.segments[dt]:
+                    base = m.segments[dt]  # Borland VIRDEF: a virtual segment of the base segment's class
+                    alloc = sz if sz < (1 << 24) else 0
+                    m.segments.append(Segment(n, base.cls, base.align, base.combine, sz, base.use32, None,
+                                              bytearray(alloc), bytearray(alloc)))
+                    m.vmap[0x4000 + len(m.externs) - 1] = len(m.segments) - 1
         elif typ in (0x90, 0x91, 0xB6, 0xB7):
             gi, si = r.idx(), r.idx()
             if si == 0:
@@ -208,6 +217,7 @@ def parse_module(data: bytes, pos: int = 0):
                 m.publics.append((n, si, o, typ in (0xB6, 0xB7)))
         elif typ in (0xA0, 0xA1):
             si = r.idx(); off = r.off(); chunk = body[r.p:]
+            si = m.vmap.get(si, si)
             seg = m.segments[si]
             seg.data[off:off + len(chunk)] = chunk
             seg.covered[off:off + len(chunk)] = b"\x01" * len(chunk)
@@ -215,6 +225,7 @@ def parse_module(data: bytes, pos: int = 0):
             last = (si, off)
         elif typ in (0xA2, 0xA3):
             si = r.idx(); off = r.off()
+            si = m.vmap.get(si, si)
             chunk = b""
             while r.more():
                 chunk += _expand_lidata(r)
@@ -249,6 +260,10 @@ def parse_module(data: bytes, pos: int = 0):
                 else:
                     target = (fd & 7, r.idx())
                 disp = 0 if target[0] & 4 else r.off()
+                if target[0] & 3 == 0 and target[1] in m.vmap:
+                    target = (target[0], m.vmap[target[1]])
+                if frame and frame[0] == 0 and frame[1] in m.vmap:
+                    frame = (0, m.vmap[frame[1]])
                 si, base = last
                 m.fixups.append(Fixup(si, base + doff, loc, self_rel, frame, target, disp))
         elif typ in (0x8A, 0x8B):
