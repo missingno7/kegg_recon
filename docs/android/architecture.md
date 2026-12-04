@@ -13,29 +13,29 @@ control-flow change to compensate for the host. Everything Android-specific is p
 ## 1. What the game reacts to (input analysis)
 
 Evidence: source reading of `src/` (file:line below), done for this phase. Input is sampled
-only inside `wait_for_tick` (t06.c:228-241): bit 0 keyboard (`dispatch_keyboard` +
-`poll_keyboard`), bit 1 mouse (`update_mouse`, t17_mouse.c:132-163, INT 33h function 03,
+only inside `wait_for_tick` (timer.c:228-241): bit 0 keyboard (`dispatch_keyboard` +
+`poll_keyboard`), bit 1 mouse (`update_mouse`, mouse.c:132-163, INT 33h function 03,
 position halved, 4-sample average for the racket). Menu, gameplay and boss fight call
-`wait_for_tick(3)`; high-score name entry uses keyboard only (u_00708.c:2292).
+`wait_for_tick(3)`; high-score name entry uses keyboard only (menu.c:2292).
 
 | Screen (VGA scan-out) | Left button | Right button | Keys | Ends on |
 |---|---|---|---|---|
-| Intro title (320x400) u_00708.c:1725-1776 | any new press skips | same | Space, Esc skip; S sound | input / music end |
-| Main menu (320x240) u_00708.c:1885-2004 | new press of any button selects the item under the pointer (hotspots u_07bd5.c:178-183: X 91..222; Y 70-93 play, 111-134 hall of fame, 151-174 instructions, 191-214 order info) | same | Esc = quit to DOS; Space = restart-code entry; LCtrl+click = mouse sensitivity | selection |
-| Click at exactly (0,0) on the menu | quits (u_00708.c:1990-1993) | same | - | - |
-| Restart code (on the menu) u_00708.c:2016-2081 | - | - | Space opens, hex digits by ASCII (keypad digits: the game's table is AZERTY), Backspace, Enter | Enter |
-| Level fly-in / "LEVEL xx" (320x200) u_02f0c.c:337-374 | any new press skips | same | Esc, Space | input / timeout |
-| Gameplay (320x200) u_00010.c:681-746 | launch caught ball (u_08585.c:287-292) | fire racket gun while that spell is active (u_0608a.c:281-288) | P pause; Esc = give up the round (costs life balance, u_00010.c:734-752); RShift+Bksp hold-pause; cheats; S | - |
-| Pause (P) t16_keyboard.c:331-340 | mouse not polled | - | only P resumes | P |
-| Boss fight (320x200) u_06b02.c:291-356, 484-500 | single shot | spread shot | Esc forfeits | boss dead / 100 s |
-| Game over / hall of fame (320x200) u_00708.c:2136-2314 | new press continues | same | name: letters/digits by ASCII, Backspace, Enter/Esc | input / timeout |
+| Intro title (320x400) menu.c:1725-1776 | any new press skips | same | Space, Esc skip; S sound | input / music end |
+| Main menu (320x240) menu.c:1885-2004 | new press of any button selects the item under the pointer (hotspots anim.c:178-183: X 91..222; Y 70-93 play, 111-134 hall of fame, 151-174 instructions, 191-214 order info) | same | Esc = quit to DOS; Space = restart-code entry; LCtrl+click = mouse sensitivity | selection |
+| Click at exactly (0,0) on the menu | quits (menu.c:1990-1993) | same | - | - |
+| Restart code (on the menu) menu.c:2016-2081 | - | - | Space opens, hex digits by ASCII (keypad digits: the game's table is AZERTY), Backspace, Enter | Enter |
+| Level fly-in / "LEVEL xx" (320x200) level.c:337-374 | any new press skips | same | Esc, Space | input / timeout |
+| Gameplay (320x200) game.c:681-746 | launch caught ball (ball.c:287-292) | fire racket gun while that spell is active (shots.c:281-288) | P pause; Esc = give up the round (costs life balance, game.c:734-752); RShift+Bksp hold-pause; cheats; S | - |
+| Pause (P) keyboard.c:331-340 | mouse not polled | - | only P resumes | P |
+| Boss fight (320x200) play.c:291-356, 484-500 | single shot | spread shot | Esc forfeits | boss dead / 100 s |
+| Game over / hall of fame (320x200) menu.c:2136-2314 | new press continues | same | name: letters/digits by ASCII, Backspace, Enter/Esc | input / timeout |
 | Instructions, ending pages (320x200) | new press continues | same | Space, Esc | input / timeout |
-| Order info (320x240) u_00708.c:1806-1883 | left only exits | - | P = print order form (refused: no DOS programs) | input |
+| Order info (320x240) menu.c:1806-1883 | left only exits | - | P = print order form (refused: no DOS programs) | input |
 
-Mouse ranges (INT 33h functions 7/8, driver units = 2x game pixels, t17_mouse.c:196-231):
-menu X 0..319 Y 0..196; gameplay Y locked at 188 (u_04cf2.c:529-536; 24..188 with the
-shrink spell), X within the racket limits; boss X locked at 4, Y 16..149 (u_06b02.c:433-441).
-The racket follows `mouse_x/y_recent_average` (u_04cf2.c:405-408). Joystick: never polled
+Mouse ranges (INT 33h functions 7/8, driver units = 2x game pixels, mouse.c:196-231):
+menu X 0..319 Y 0..196; gameplay Y locked at 188 (racket.c:529-536; 24..188 with the
+shrink spell), X within the racket limits; boss X locked at 4, Y 16..149 (play.c:433-441).
+The racket follows `mouse_x/y_recent_average` (racket.c:405-408). Joystick: never polled
 by the frozen game (STRONG, docs/port/building.md).
 
 ## 2. Touch UX
@@ -68,7 +68,7 @@ function 03 at least once (quick taps shorter than one game tick are not lost), 
 clamp to an edge; the menu quits on a click at exactly (0,0)). A small **keyboard** button
 (top right) toggles the Android soft keyboard for the restart code and the high-score name:
 typed characters are translated through the inverse of the game's own scan-code table
-(`scan_code_to_ascii`, t16_keyboard.c:170, AZERTY) and paced one make/break per 2 game ticks
+(`scan_code_to_ascii`, keyboard.c:170, AZERTY) and paced one make/break per 2 game ticks
 so the tick-sampled keyboard sees each press. Physical keyboards keep the Windows mapping.
 
 **Android back** - during gameplay: P (pause / resume; the game's own pause screen). On every
@@ -84,14 +84,14 @@ Pointer *values* can be made lossless by keeping everything below 2 GB (the game
 an LP64 audit of `src/` found about eleven gameplay-breaking sites (PROVEN by source reading,
 this phase), e.g.
 - globals defined `int` in one unit and declared as pointers in another
-  (`current_ball_pointer` u_07f8a.c:124 vs 9 units, `falling_spell_cursor`, `palette_base`,
+  (`current_ball_pointer` tiles.c:124 vs 9 units, `falling_spell_cursor`, `palette_base`,
   `vga_buffer_base`, `file_buf_ptr` ...): an 8-byte store clobbers the next variable;
 - records overlaid on pointer-bearing structs: the picture record at `picture_pixels8`
-  (t08.c:29-97, written with fixed 4-byte fields by m_11df8/m_0a284), transition tracks read
-  through `struct TransitionSpritePath` (u_082cc.c:116), the 57-byte interrupt records
-  (u_0d4ba.c:94-126);
-- fixed record sizes and strides (`memcpy(..., n * 0x20)` for AnimatedSprite, u_07bd5.c:404;
-  FallingSpell 0x12, u_04066.c:234; `(prompt << 2)` pointer tables, u_00708.c:2068).
+  (picture.c:29-97, written with fixed 4-byte fields by m_11df8/m_0a284), transition tracks read
+  through `struct TransitionSpritePath` (tracks.c:116), the 57-byte interrupt records
+  (dpmi.c:94-126);
+- fixed record sizes and strides (`memcpy(..., n * 0x20)` for AnimatedSprite, anim.c:404;
+  FallingSpell 0x12, spells.c:234; `(prompt << 2)` pointer tables, menu.c:2068).
 Fixing those would change game code beyond mechanical conversions, so the data model is kept.
 
 ### The two worlds
@@ -134,7 +134,7 @@ are the same, and 53 struct definitions match `docs/types.md`.
   through a temporary register the function does not use (x86 needs nothing).
 - Calls from the host into the ILP32 world are `void (void)` (historical `main`, ISRs from
   the PIC vector table, atexit handlers).
-- Floating point: the heightfield generator (u_0acdd.c) evaluates `int * float * float`
+- Floating point: the heightfield generator (heights.c) evaluates `int * float * float`
   and truncates. x87 (original, Windows port) keeps the intermediate in extended precision;
   the ILP32 world is compiled with `-ffp-eval-method=double`, which is exact for these
   operand sizes (products below 2^42), so truncation sees the same value.

@@ -294,12 +294,17 @@ def estimate_func_entries(text, seen_strings, seen_names):
 
 
 class Prober:
-    def __init__(self, flags):
+    def __init__(self, flags, src_path=None):
         from dosrun import run
         self.run = run
         self.flags = flags
         self.dir = Path(tempfile.mkdtemp(prefix="bssorder_"))
         self.n = 0
+        if src_path is not None:  # project headers (`#include "x.h"`) as check.py resolves them
+            import shutil
+            from check import project_headers
+            for name, h in project_headers(Path(src_path).resolve()).items():
+                shutil.copyfile(h, self.dir / name)
 
     def compile(self, text):
         import omf
@@ -364,7 +369,7 @@ def probe_names(src, n=53):
 def measure(path, flags, verbose=False):
     """Compile the TU, return [(off, name, size, idx)] of its _BSS publics with measured idx."""
     src = Path(path).read_text(encoding="latin1")
-    pr = Prober(flags)
+    pr = Prober(flags, path)
     import shutil
     m = pr.compile(src)
     actual = bss_order(m)

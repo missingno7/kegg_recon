@@ -16,9 +16,10 @@ with its justification.
 
 ## Principle
 
-The historical `src/*.c` stay in place and are compiled as they are; the port delta in
-`src/` is minimal and every changed line carries a `PORT:` comment
-(`git diff historical-exact-clean-v1 -- src` is the complete list: 6 files, 11 lines). The branch's `src/` therefore no longer rebuilds KE.EXE with Watcom; the tag remains the historical oracle.
+The historical `src/*.c` stay untouched and byte exact (Watcom still rebuilds KE.EXE from this
+branch's `src/`). The port compiles a copy in `build/port/src_port/` made by `port/tools/port_src.py`,
+which applies the minimal port delta: 11 line edits in 7 files, each marked `PORT:` in the copy and
+listed in docs/port/src-delta.md.
 Everything platform specific lives in `port/`:
 
 | path | content |
@@ -73,7 +74,7 @@ thread's call chain (`smoke.py` resolves it with addr2line).
 | VGA memory | `0xA0000` only as a value passed to asm (`frame_buffer_base`, `clear_video_bytes_entry`); all direct accesses are in the asm renderers |
 | interrupt handlers | `keyboard_interrupt_handler` (C, IRQ1), `sound_test_irq_handler` (C, SB IRQ probe), `pit_channel0_interrupt` (asm, IRQ0, waits for retrace inside the ISR), `sound_blaster_irq_handler` (asm); installed through INT 21h/25h and DPMI 0205h; USE16 real-mode templates (irq.asm) copied to DOS memory |
 | CLI/STI | t06 timer reset/start, t15 joystick timing loop, t16 LED update, u_0dfc3 register programming, t19 exit path; asm m_09f64, m_11258, m_11530, m_137a8 |
-| busy waits | `wait_for_vsync` (3DAh), `wait_for_keyboard_controller` (64h), pause/prompt loops via `poll_keyboard` (60h), `measure_joystick_axes` (201h with IF=0), and **`wait_for_tick` spinning on `retrace_count5` / `*timer_sync_flag_ptr` with no I/O at all** when the PIT handler is installed (t06.c) |
+| busy waits | `wait_for_vsync` (3DAh), `wait_for_keyboard_controller` (64h), pause/prompt loops via `poll_keyboard` (60h), `measure_joystick_axes` (201h with IF=0), and **`wait_for_tick` spinning on `retrace_count5` / `*timer_sync_flag_ptr` with no I/O at all** when the PIT handler is installed (timer.c) |
 
 ## Decisions
 
@@ -178,7 +179,7 @@ never executes; C code only copies/patches them.
 | 4 | implicit declarations, implicit int, redeclared void (`u_00708` 6 functions), builtin mismatches (`u_0b1df` strlen/strcpy) | accepted warnings (cdecl, return values unused) |
 | 5 | `__far`/`__near`/`__interrupt`/`_far`... | macros in `watcom_compat.h`; handlers are plain cdecl functions called by the virtual PIC |
 | 6 | Watcom headers `i86.h`, `conio.h`, `process.h` | compat headers: REGS/SREGS layout = Watcom 386, `int386/int386x` -> vhw INT dispatcher, `FP_SEG` -> flat selector 0170h, `inp/outp/outpw/inpw`, `_disable/_enable` as real functions (units redeclare them) |
-| 7 | `void main(void)` vs SDL main | `-Dmain=ke_game_main` for `u_13a95.c` |
+| 7 | `void main(void)` vs SDL main | `-Dmain=ke_game_main` for `main.c` |
 | 8 | Watcom clib: `exit/atexit/getenv/kbhit/getch/spawnlp` need virtual-PC semantics | redirected / reimplemented in `port/host`, `port/vhw/kbd.c`; `itoa/ltoa/_rotl/_splitpath/_stricmp/strtoul` come from msvcrt (same behaviour) |
 | 9 | absolute addresses < 64 KiB (5 sites) | `PORT: KE_LOWMEM()` |
 | 10 | Watcom narrow comparison: `unsigned short == -1` compiled as `cmp word,-1` (true for FFFFh); ISO promotion makes it false (`t17` mouse reset) | `PORT:` cast; `-Wtype-limits` over all units finds no other site |
@@ -213,7 +214,7 @@ Watcom `-3s` convention (= cdecl for int/pointer arguments; EBX/ESI/EDI/EBP pres
 clear). A vectored exception handler emulates the instructions that fault in user mode -
 IN/OUT (to the virtual PC), CLI/STI, INT n (to `vhw_int`), MOV Sreg - and records a trace.
 
-Result (PROVEN): pilot translation `port/asm/m_137a8_13944.c` vs original bytes:
+Result (PROVEN): pilot translation `port/asm/cpuprobe.c` vs original bytes:
 `mov_mem` 2000 random overlapping/forward/backward cases identical (including the backward
 dword QUIRK that touches up to 3 bytes past the range), a one-constant mutant fails 5+ cases;
 `clear_video_bytes` (RAM) identical; `probe_cpu_environment` identical generation/mode and

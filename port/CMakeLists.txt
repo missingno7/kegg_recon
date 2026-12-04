@@ -1,4 +1,5 @@
-# Krypton Egg SDL3 port: historical src/*.c (unchanged except marked PORT: edits) + port/.
+# Krypton Egg SDL3 port: historical src/*.c (built from a copy with the PORT: edits of
+# port/tools/port_src.py applied; src/ itself stays the byte-exact reconstruction) + port/.
 #
 #   cmake -S port -B build/port -G Ninja -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build/port
@@ -34,12 +35,43 @@ get_filename_component(KE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 #                      Watcom _DATA layout that record overlays rely on (architecture.md)
 #   -fwrapv            two's-complement overflow as the 386 code
 #   -fno-strict-aliasing, -fno-delete-null-pointer-checks: int<->pointer punning everywhere
-file(GLOB KE_GAME_SOURCES CONFIGURE_DEPENDS "${KE_ROOT}/src/*.c")
+# src/ is never edited for the port: port_src.py copies src/*.c, *.h into the build tree and
+# applies the reviewed PORT: line edits (docs/port/src-delta.md); a stale edit fails the build.
+file(GLOB KE_HISTORICAL_FILES CONFIGURE_DEPENDS "${KE_ROOT}/src/*.c" "${KE_ROOT}/src/*.h")
+set(KE_PORTED_SRC "${CMAKE_BINARY_DIR}/src_port")
+set(KE_PORTED_FILES)
+foreach(f IN LISTS KE_HISTORICAL_FILES)
+  get_filename_component(n "${f}" NAME)
+  list(APPEND KE_PORTED_FILES "${KE_PORTED_SRC}/${n}")
+endforeach()
+# Units in the original link order: the data layout of the whole game depends on it.
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/port_src.py" --sources
+  OUTPUT_VARIABLE KE_LINK_ORDER RESULT_VARIABLE KE_LINK_ORDER_RC)
+if(NOT KE_LINK_ORDER_RC EQUAL 0)
+  message(FATAL_ERROR "port/tools/port_src.py --sources failed")
+endif()
+set(KE_GAME_SOURCES)
+foreach(n IN LISTS KE_LINK_ORDER)
+  list(APPEND KE_GAME_SOURCES "${KE_PORTED_SRC}/${n}")
+endforeach()
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/port_src.py"
+  "${KE_PORTED_SRC}" RESULT_VARIABLE KE_PORT_SRC_RC)
+if(NOT KE_PORT_SRC_RC EQUAL 0)
+  message(FATAL_ERROR "port/tools/port_src.py failed: src/ no longer matches the PORT: edit list")
+endif()
+add_custom_command(OUTPUT "${KE_PORTED_SRC}/.stamp"
+  BYPRODUCTS ${KE_PORTED_FILES}
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/port_src.py" "${KE_PORTED_SRC}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${KE_PORTED_SRC}/.stamp"
+  DEPENDS ${KE_HISTORICAL_FILES} "${CMAKE_CURRENT_SOURCE_DIR}/tools/port_src.py"
+  COMMENT "Applying PORT: edits to a copy of src/")
+add_custom_target(ke_ported_src DEPENDS "${KE_PORTED_SRC}/.stamp")
 list(LENGTH KE_GAME_SOURCES KE_GAME_COUNT)
 if(NOT KE_GAME_COUNT EQUAL 49)
   message(WARNING "expected 49 historical units in src/, found ${KE_GAME_COUNT}")
 endif()
 add_library(ke_game OBJECT ${KE_GAME_SOURCES})
+add_dependencies(ke_game ke_ported_src)
 # The launcher rewrites GCC's assembly before assembling each object. Make its edits a
 # compilation dependency so merged builds cannot silently keep pre-layout game objects.
 set_property(SOURCE ${KE_GAME_SOURCES} APPEND PROPERTY OBJECT_DEPENDS
@@ -58,7 +90,7 @@ target_compile_options(ke_game PRIVATE
 set_target_properties(ke_game PROPERTIES C_COMPILER_LAUNCHER
   "${Python3_EXECUTABLE};${CMAKE_CURRENT_SOURCE_DIR}/tools/gcc_pack_data.py")
 # The historical main() becomes the game thread entry.
-set_source_files_properties("${KE_ROOT}/src/u_13a95.c" PROPERTIES COMPILE_DEFINITIONS "main=ke_game_main")
+set_source_files_properties("${KE_PORTED_SRC}/main.c" PROPERTIES COMPILE_DEFINITIONS "main=ke_game_main")
 
 # ---- asm stubs (generated from asm/*.asm; see port/tools/gen_asm_stubs.py) ------------
 file(GLOB KE_ASM_TRANSLATIONS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/asm/*.c")

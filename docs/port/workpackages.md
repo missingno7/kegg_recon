@@ -2,8 +2,9 @@
 
 Read docs/port/architecture.md first. Packages are independent unless a dependency is named;
 each owns the files listed and must not edit files owned by another package (describe needed
-changes in the hand-off instead, AGENTS.md rules apply). `src/` edits are allowed only as
-minimal `PORT:`-marked lines and must be listed in the hand-off.
+changes in the hand-off instead, AGENTS.md rules apply). `src/` itself is never edited (it is the
+byte-exact reconstruction); a needed change to historical code is a minimal `PORT:`-marked line edit
+added to `EDITS` in port/tools/port_src.py and listed in the hand-off and docs/port/src-delta.md.
 
 ## Common rules
 
@@ -26,7 +27,7 @@ translations or vhw devices keep it at NO DIVERGENCE.
 public code label *and* every public/internal data label of `asm/<module>.asm` (the generator
 drops the module's stubs and data as soon as the file exists), then run
 `python port/tools/gen_asm_stubs.py`. Style: literal, instruction-order preserving C
-(the pilot `port/asm/m_137a8_13944.c` is the template): keep EQU names, keep register-level
+(the pilot `port/asm/cpuprobe.c` is the template): keep EQU names, keep register-level
 quirks and mark them `QUIRK`, use signed/unsigned compares exactly as the jumps do, reach
 video memory only through `vga_mem_read8/vga_mem_write8`, ports through `inp/outp/outpw`,
 CLI/STI through `vcpu_cli/vcpu_sti` inside `vhw_enter/leave` (or `_disable/_enable`).
@@ -39,31 +40,31 @@ least one mutation check in the hand-off (break one constant, show the test fail
 
 ## Packages
 
-### A1 - asset checksum decoder (`asm/m_0982c_0995c.asm`) - priority 1
-- Owns: `port/asm/m_0982c_0995c.c`, `port/oracle/test_m_0982c.c`.
+### A1 - asset checksum decoder (`asm/checksum.asm`) - priority 1
+- Owns: `port/asm/checksum.c`, `port/oracle/test_m_0982c.c`.
 - Publics: `decode_and_verify_asset` (installed as `decode_hook` by main), data
   `g_asset_checksum`, `g_asset_trailer_size`, `g_asset_encoding`.
 - Accept: oracle on every `assets/KE_*` file loaded into RAM (identical output buffer,
   return value, globals) + random corruptions; smoke run no longer reports the stub.
 
-### A2 - IFF/ILBM decoder (`m_0a284_0a51f`)
-- Owns: `port/asm/m_0a284_0a51f.c`, `port/oracle/test_m_0a284.c`.
+### A2 - IFF/ILBM decoder (`iff`)
+- Owns: `port/asm/iff.c`, `port/oracle/test_m_0a284.c`.
 - Publics: `decode_iff_ilbm_image`, `find_iff_chunk` + `g_iff_*` data; externs
   `iff_width_pixels`, `iff_height_pixels`, `iff_output_byte_count`, `iff_decoded_pixel_count`.
 - Accept: oracle on synthesized ILBM files (ByteRun1 / raw, odd widths, missing chunks ->
   same error codes) and on any IFF found in the assets.
 
-### A3 - GIF LZW decoder (`m_11df8_12288`) - priority 1
-- Owns: `port/asm/m_11df8_12288.c`, `port/oracle/test_m_11df8.c`.
+### A3 - GIF LZW decoder (`gifdec`) - priority 1
+- Owns: `port/asm/gifdec.c`, `port/oracle/test_m_11df8.c`.
 - Publics: `decode_gif_image`, `decode_gif_image_entry` + data (`gif_decoded_image_state`...).
 - Accept: oracle byte equality of pixels/palette/state on `KE_MENU.GIF`, `KE_MONST.GIF`,
   `KE_ORDER.GIF`, `KE_SCORE.GIF` and fuzzed truncations (same error paths).
 
-### A4 - no-op hooks (`m_0a958_0a966`, `m_12680_12683`, `m_12970_12973`)
+### A4 - no-op hooks (`rhooks`, `sprnop1`, `sprnop2`)
 - Trivial; may be folded into A6. Accept: symbols defined, stubs gone.
 
-### A5 - VGA register helpers and DAC (`m_13944_13a48`, `m_13a48_13a95`) - priority 1
-- Owns: `port/asm/m_13944_13a48.c`, `port/asm/m_13a48_13a95.c`, their tests.
+### A5 - VGA register helpers and DAC (`vgaregs`, `dac`) - priority 1
+- Owns: `port/asm/vgaregs.c`, `port/asm/dac.c`, their tests.
 - Publics: `update_attr/crtc/seq/gc_register`, `set_seq_plane_mask`, `rotate_seq_plane_mask`,
   `set_gc_read_map`, `set_gc_mode` (+ `_entry` aliases), `write_dac_palette`, `copy_ds_to_es`,
   data `saved_ds`; they update the byte caches in `vga_state` (offsets 60h-62h).
@@ -71,9 +72,9 @@ least one mutation check in the hand-off (break one constant, show the test fail
   arguments; `write_dac_palette` DAC contents identical in the virtual VGA. With A1+A3 the
   smoke screenshot shows the menu palette.
 
-### A6 - sprite/BOB renderer cluster (`m_12a9c_12f30` + `m_12288`, `m_12684`, `m_12974`, A4 hooks)
-- Owns: `port/asm/m_12a9c_12f30.c`, `m_12288_12680.c`, `m_12684_1296e.c`, `m_12974_12a9c.c`,
-  (`m_12680_12683.c`, `m_12970_12973.c` if not done in A4), tests.
+### A6 - sprite/BOB renderer cluster (`sprlist` + `m_12288`, `m_12684`, `m_12974`, A4 hooks)
+- Owns: `port/asm/sprlist.c`, `sprrec5.c`, `sprrec3.c`, `sprtrans.c`,
+  (`sprnop1.c`, `sprnop2.c` if not done in A4), tests.
 - Internal interface: the record-kind dispatch table of m_12a9c calls the kind-3/5/transparent
   renderers with register arguments - define one C signature for all of them in a shared
   header `port/asm/sprite_records.h` (owned here).
@@ -82,29 +83,29 @@ least one mutation check in the hand-off (break one constant, show the test fail
 - Accept: identical plane memory (all 4 planes) and I/O traces for random records, clipping at
   every edge, transparent/opaque, update-list overflow (error 407h).
 
-### A7 - pixels, spans, fills (`m_13324_13712`, `m_13712_137a8`, `m_12f30_12f9c`, `m_12f9c_13324`)
+### A7 - pixels, spans, fills (`vgapixel`, `vgafill`, `scanline`, `span`)
 - Owns those four `port/asm/*.c` + tests.
 - Publics: `read/write_vga_pixel`, `fill_vga_span`, `fill_clipped_vga_rectangle`,
   `fill_planar_video_rows`, `copy_chunky_scanline_to_vga`, `copy_screen_span`,
   `copy_clipped_screen_rectangle` (+ `_entry`).
 - Accept: as A6 (plane memory + traces), including unchained/chained layouts.
 
-### A8 - PIT timing (`m_09f64_0a0d2`) - with T1
-- Owns: `port/asm/m_09f64_0a0d2.c`, test.
+### A8 - PIT timing (`pit`) - with T1
+- Owns: `port/asm/pit.c`, test.
 - Publics: `measure_pit_channel0`, `set_pit_channel0_reload`, `pit_channel0_interrupt`, data
   `pit_sample_auxiliary`, `g_pit_elapsed_ticks`; calls `wait_for_vsync`, `process_timer_events`.
 - Accept: `verify_timer()` passes on the virtual PC (samples within 2710h..61A8h and stable),
   the game installs its timer (log: "VBL manager installed"), `wait_for_tick` runs on the IRQ0
   path at the retrace rate (60/70 Hz measured over 10 s, +-0.5 %), traces match the original.
 
-### A9 - Sound Blaster DSP + DMA (`m_11258_11494`, `m_11494_11530`) - with S1
+### A9 - Sound Blaster DSP + DMA (`sblaster`, `sbdma`) - with S1
 - Owns: both `port/asm/*.c` + tests.
 - Publics: see `gen_asm_stubs.py --list` (22 SB entries, 3 DMA entries, SB/DMA data).
 - Accept: I/O traces identical to the original for reset, rate set, DMA start/stop, IRQ ack;
   with `KE_SB=1` detection reports "SOUNDBLASTER PRO detected (220h, 7, 1)".
 
-### A10 - ProTracker player (`m_11530_11df8`) - after A9
-- Owns: `port/asm/m_11530_11df8.c` + test. Largest module (0x8C8 bytes, 45 publics, INT 31h).
+### A10 - ProTracker player (`modplay`) - after A9
+- Owns: `port/asm/modplay.c` + test. Largest module (0x8C8 bytes, 45 publics, INT 31h).
 - Accept: oracle mixing of the game's modules for N ticks produces identical sample buffers
   and channel state; tempo/BPM changes; DPMI calls emulated identically.
 

@@ -41,7 +41,9 @@ Layout proof after a build (compares with the Windows objects, so build `build/p
 python port/android/tools/check_ilp32_layout.py --abi arm64-v8a --ndk-bin <ndk>/toolchains/llvm/prebuilt/windows-x86_64/bin ^
        --android-objs android/app/.cxx/Debug/<id>/arm64-v8a/ilp32
 ```
-Expected: `609 data symbols compared with the Windows layout, 0 differ` and `0 mismatches`.
+Expected: `607 data symbols compared with the Windows layout, 0 differ` and `0 mismatches`
+(609 before the readable source merged two "unreferenced" words into the `{0, -21}` end frame of
+`bolt_impact_animation_frames`).
 
 ## Install and first run
 

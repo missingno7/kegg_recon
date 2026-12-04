@@ -41,6 +41,16 @@ def main(argv):
     for u in units:
         if hashlib.sha256((ROOT / u["src"]).read_bytes()).hexdigest() != u.get("src_sha256"):
             errors.append(f"unit {u['id']}: source changed since promotion")
+    # shared project headers (src/*.h) are compile inputs of every C unit: each must be recorded with its hash
+    recorded = man.get("headers", {})
+    present = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").glob("*.h")}
+    for h in sorted(present | set(recorded)):
+        if h not in recorded:
+            errors.append(f"header {h}: not recorded in manifest.json headers")
+        elif h not in present:
+            errors.append(f"header {h}: recorded but missing")
+        elif hashlib.sha256((ROOT / h).read_bytes()).hexdigest() != recorded[h]:
+            errors.append(f"header {h}: changed since promotion")
     for f in todo:
         src = ROOT / f["src"]
         if not src.exists():

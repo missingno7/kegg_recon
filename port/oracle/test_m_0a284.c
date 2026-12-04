@@ -1,4 +1,4 @@
-/* test_m_0a284.c - differential tests for asm/m_0a284_0a51f.asm. */
+/* test_m_0a284.c - differential tests for asm/iff.asm. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

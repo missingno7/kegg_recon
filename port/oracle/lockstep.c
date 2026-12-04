@@ -17,7 +17,7 @@
  * - game C code, assembly, pure clib routines - is the original machine code. IN/OUT, CLI/STI,
  * INT n, VGA window and real-mode low-memory accesses are emulated by the oracle VEH on the
  * same vhw devices. Two INT3 breakpoints mirror the port's hooks: wait_for_tick entry (the
- * frame hook) and the timer-installed memory poll (vhw_cpu_poll_yield, a PORT: line in t06.c).
+ * frame hook) and the timer-installed memory poll (vhw_cpu_poll_yield, a PORT: line in timer.c).
  * Interrupt handlers are called through an IRETD frame; pending IRQs are taken after each
  * emulated instruction as the port takes them at vhw_leave().
  */
@@ -92,7 +92,7 @@ void ls_free(void *p)
 }
 
 /* Port mode: -Wl,--wrap=malloc,--wrap=free. Only the game's alloc_heap_block/free_heap_block
- * (u_0ddb9.c, the single malloc/free call sites of the historical code) use the arena. */
+ * (heap.c, the single malloc/free call sites of the historical code) use the arena. */
 void *__real_malloc(size_t n);
 void __real_free(void *p);
 void *alloc_heap_block(int byte_count);
@@ -372,7 +372,7 @@ static void orig_isr_invoke(uint32_t offset)
 }
 
 /* The port's frame hook is the linker wrapper of wait_for_tick, which (GNU ld --wrap) does
- * not see start_timer's two calls inside t06.c itself; skip the same calls here so the Nth
+ * not see start_timer's two calls inside timer.c itself; skip the same calls here so the Nth
  * frame entry means the same call in both runs. */
 static void orig_frame(void)
 {
@@ -420,7 +420,7 @@ static int setup_original(void)
         if (oracle_patch_jump(crt[i].off, targets[i]) != 0)
             return -1;
     /* wait_for_tick (obj1 09D40h): entry `push ebx`; memory poll body `inc [retrace_spin_count8]`
-     * at 09DBCh, where t06.c's PORT: line calls vhw_cpu_poll_yield(). */
+     * at 09DBCh, where timer.c's PORT: line calls vhw_cpu_poll_yield(). */
     if (oracle_breakpoint(0x9d40, push_ebx, 1, 1, orig_frame) != 0 ||
         oracle_breakpoint(0x9dbc, inc_mem, 2, 6, vhw_cpu_poll_yield) != 0)
         return -1;

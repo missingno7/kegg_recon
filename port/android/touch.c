@@ -22,7 +22,7 @@ void ke_input_set_mouse_buttons(int buttons);
 void ke_input_push_scancode(uint8_t code);
 void ke_input_event(const SDL_Event *e);
 int ke_present_last_viewport(KeViewport *out);
-extern unsigned char scan_code_to_ascii[128];   /* the game's own table (t16_keyboard.c) */
+extern unsigned char scan_code_to_ascii[128];   /* the game's own table (keyboard.c) */
 
 #define MAX_FINGERS 10
 #define XT_ESC 0x01

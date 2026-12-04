@@ -1,4 +1,4 @@
-/* test_m_137a8.c - differential tests: original asm/m_137a8_13944 bytes vs port/asm translation. */
+/* test_m_137a8.c - differential tests: original asm/cpuprobe bytes vs port/asm translation. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

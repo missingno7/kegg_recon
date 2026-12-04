@@ -3,45 +3,45 @@
  * translation (port/asm/<module>.c) owns yet. Each logs once and returns 0. */
 #include "ke_stub.h"
 
-/* m_0982c_0995c: owned by port/asm/m_0982c_0995c.c */
+/* checksum: owned by port/asm/checksum.c */
 
-/* m_09f64_0a0d2: owned by port/asm/m_09f64_0a0d2.c */
+/* cpuprobe: owned by port/asm/cpuprobe.c */
 
-/* m_0a284_0a51f: owned by port/asm/m_0a284_0a51f.c */
+/* dac: owned by port/asm/dac.c */
 
-/* m_0a958_0a966: owned by port/asm/m_0a958_0a966.c */
+/* gifdec: owned by port/asm/gifdec.c */
 
-/* m_11258_11494: owned by port/asm/m_11258_11494.c */
+/* iff: owned by port/asm/iff.c */
 
-/* m_11494_11530: owned by port/asm/m_11494_11530.c */
+/* modplay: owned by port/asm/modplay.c */
 
-/* m_11530_11df8: owned by port/asm/m_11530_11df8.c */
+/* pit: owned by port/asm/pit.c */
 
-/* m_11df8_12288: owned by port/asm/m_11df8_12288.c */
+/* rhooks: owned by port/asm/rhooks.c */
 
-/* m_12288_12680: owned by port/asm/m_12288_12680.c */
+/* sbdma: owned by port/asm/sbdma.c */
 
-/* m_12680_12683: owned by port/asm/m_12680_12683.c */
+/* sblaster: owned by port/asm/sblaster.c */
 
-/* m_12684_1296e: owned by port/asm/m_12684_1296e.c */
+/* scanline: owned by port/asm/scanline.c */
 
-/* m_12970_12973: owned by port/asm/m_12970_12973.c */
+/* span: owned by port/asm/span.c */
 
-/* m_12974_12a9c: owned by port/asm/m_12974_12a9c.c */
+/* sprlist: owned by port/asm/sprlist.c */
 
-/* m_12a9c_12f30: owned by port/asm/m_12a9c_12f30.c */
+/* sprnop1: owned by port/asm/sprnop1.c */
 
-/* m_12f30_12f9c: owned by port/asm/m_12f30_12f9c.c */
+/* sprnop2: owned by port/asm/sprnop2.c */
 
-/* m_12f9c_13324: owned by port/asm/m_12f9c_13324.c */
+/* sprrec3: owned by port/asm/sprrec3.c */
 
-/* m_13324_13712: owned by port/asm/m_13324_13712.c */
+/* sprrec5: owned by port/asm/sprrec5.c */
 
-/* m_13712_137a8: owned by port/asm/m_13712_137a8.c */
+/* sprtrans: owned by port/asm/sprtrans.c */
 
-/* m_137a8_13944: owned by port/asm/m_137a8_13944.c */
+/* vgafill: owned by port/asm/vgafill.c */
 
-/* m_13944_13a48: owned by port/asm/m_13944_13a48.c */
+/* vgapixel: owned by port/asm/vgapixel.c */
 
-/* m_13a48_13a95: owned by port/asm/m_13a48_13a95.c */
+/* vgaregs: owned by port/asm/vgaregs.c */
 

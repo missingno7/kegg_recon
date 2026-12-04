@@ -196,7 +196,11 @@ def check_structs(clang: str, abi: str):
     cat = check_layouts.catalogue()
     checked = bad = 0
     seen = set()
-    for src in sorted((ROOT / "src").glob("*.c")):
+    import port_src
+    import tempfile
+    ported = Path(tempfile.mkdtemp(prefix="ke_src_port_"))
+    port_src.main([str(ported)])  # the sources as the port compiles them (src/ + PORT: edits)
+    for src in sorted(ported.glob("*.c")):
         for name, (size, members) in record_layouts(clang, abi, src).items():
             if name not in cat:
                 continue

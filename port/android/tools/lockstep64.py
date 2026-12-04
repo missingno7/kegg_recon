@@ -258,7 +258,7 @@ def main():
         def orig(self, v, dg=None):
             return and_norm.port(v, dg)
     lockstep.Normalizer = Bridge
-    # copy_ds_to_es (port/asm/m_13a48_13a95.c) stores the host's DS selector on i386 (Windows:
+    # copy_ds_to_es (port/asm/dac.c) stores the host's DS selector on i386 (Windows:
     # 002Bh) and the virtual PC's flat selector 0170h on 64-bit hosts; the game never reads it.
     lockstep.KNOWN_TABLES = set(lockstep.KNOWN_TABLES) | {"saved_ds"}
     try:

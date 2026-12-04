@@ -6,14 +6,14 @@
   `vmouse_motion_at(dx, dy, timestamp)`. `port/vhw/mouse.c` applies the Microsoft
   driver's sensitivity and time-based double-speed threshold, accumulates mickey
   counters for INT 33h function 0Bh, then advances/clamps its absolute position.
-- `src/t17_mouse.c:update_mouse()` reads position and buttons with INT 33h function
+- `src/mouse.c:update_mouse()` reads position and buttons with INT 33h function
   03 on each game update. It halves CX/DX, shifts its historical sample arrays, and
   computes its original 4-sample and 8-sample averages. This is the game-facing
   consumer and must remain unchanged. The inspected function does not call INT 33h
   function 0Bh, so native mode should set absolute position rather than synthesize
   mickeys.
 - The historical mouse setup uses a 2:1 driver-coordinate scale in
-  `t17_mouse.c` (`MOUSE_COORDINATE_SCALE = 2`). Setting the virtual driver's
+  `mouse.c` (`MOUSE_COORDINATE_SCALE = 2`). Setting the virtual driver's
   absolute position directly therefore takes logical VGA coordinates multiplied
   by two; the normal function 03 read and original smoothing remain in use.
 - `port/host/present.c:ke_present_frame()` is the one place that knows the actual
@@ -31,7 +31,7 @@
 
 ## Smallest implementation seam
 
-Keep all game logic and `src/t17_mouse.c` unchanged. Add a virtual-mouse absolute
+Keep all game logic and `src/mouse.c` unchanged. Add a virtual-mouse absolute
 position setter that only updates/clamps the driver's position under its existing
 lock; it must not alter mickey counters, acceleration timestamps, sensitivity, or
 button state. Add a pure viewport helper used by both presentation and native input

@@ -36,7 +36,37 @@ set(KE_ILP32_DEPS "${KE_ILP32_TOOL}" "${KE_ROOT}/port/tools/gcc_pack_data.py"
 file(GLOB KE_ILP32_HEADERS CONFIGURE_DEPENDS "${KE_ROOT}/port/android/ilp32/include/*.h"
      "${KE_ROOT}/port/include/watcom/*.h" "${KE_ROOT}/port/include/*.h" "${KE_ROOT}/port/vhw/vhw.h"
      "${KE_ROOT}/port/asm/*.h")
-file(GLOB KE_GAME_SOURCES CONFIGURE_DEPENDS "${KE_ROOT}/src/*.c")
+# The game units: a copy of src/ with the port's PORT: line edits applied (port/tools/port_src.py;
+# src/ itself stays the byte-exact reconstruction), in the original link order.
+file(GLOB KE_HISTORICAL_FILES CONFIGURE_DEPENDS "${KE_ROOT}/src/*.c" "${KE_ROOT}/src/*.h")
+set(KE_PORTED_SRC "${CMAKE_CURRENT_BINARY_DIR}/src_port")
+set(KE_PORT_SRC_TOOL "${KE_ROOT}/port/tools/port_src.py")
+set(KE_PORTED_FILES)
+foreach(f IN LISTS KE_HISTORICAL_FILES)
+  get_filename_component(n "${f}" NAME)
+  list(APPEND KE_PORTED_FILES "${KE_PORTED_SRC}/${n}")
+endforeach()
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${KE_PORT_SRC_TOOL}" "${KE_PORTED_SRC}"
+  RESULT_VARIABLE KE_PORT_SRC_RC)
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${KE_PORT_SRC_TOOL}" --sources
+  OUTPUT_VARIABLE KE_LINK_ORDER RESULT_VARIABLE KE_LINK_ORDER_RC)
+if(NOT KE_PORT_SRC_RC EQUAL 0 OR NOT KE_LINK_ORDER_RC EQUAL 0)
+  message(FATAL_ERROR "port/tools/port_src.py failed: src/ no longer matches the PORT: edit list")
+endif()
+add_custom_command(OUTPUT "${KE_PORTED_SRC}/.stamp"
+  BYPRODUCTS ${KE_PORTED_FILES}
+  COMMAND "${Python3_EXECUTABLE}" "${KE_PORT_SRC_TOOL}" "${KE_PORTED_SRC}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${KE_PORTED_SRC}/.stamp"
+  DEPENDS ${KE_HISTORICAL_FILES} "${KE_PORT_SRC_TOOL}"
+  COMMENT "Applying PORT: edits to a copy of src/")
+# Objects depend on the copied headers too (a header change rebuilds its includers).
+set(KE_PORTED_HEADERS ${KE_PORTED_FILES})
+list(FILTER KE_PORTED_HEADERS INCLUDE REGEX "[.]h$")
+list(APPEND KE_ILP32_HEADERS ${KE_PORTED_HEADERS})
+set(KE_GAME_SOURCES)
+foreach(n IN LISTS KE_LINK_ORDER)
+  list(APPEND KE_GAME_SOURCES "${KE_PORTED_SRC}/${n}")
+endforeach()
 file(GLOB KE_ASM_SOURCES CONFIGURE_DEPENDS "${KE_ROOT}/port/asm/*.c")
 set(KE_ILP32_OBJECTS)
 set(KE_ILP32_DIR "${CMAKE_CURRENT_BINARY_DIR}/ilp32")

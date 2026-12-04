@@ -108,7 +108,7 @@ def compile_unit(args, extra, out_s: Path, ast: bool = False):
                 "-Wno-unsequenced", "-Wno-ignored-attributes", "-Wno-return-mismatch",
                 "-Wno-bitfield-constant-conversion"]
         name = Path(args.src).stem
-        if name == "u_13a95":
+        if name == "main":
             cmd += ["-Dmain=ke_game_main"]
         protos = ROOT / "port" / "android" / "ilp32" / "include" / f"ke_clang_{name}.h"
         if protos.exists():
