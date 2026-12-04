@@ -18,7 +18,7 @@ toolchain rebuilds into the original bytes — ultimately a byte-identical execu
 
 | path | content |
 |---|---|
-| `assets/` | original game files per release (ignored; user supplied): `assets/KE11/` = v1.1, the release this tree reconstructs (`GAME_DIR` in tools/oracle.py); `assets/KE4/` = v4.0 (1996) |
+| `assets/` | original game files per release (ignored; user supplied): `assets/KE11/` = v1.1, the release this tree reconstructs (`GAME_DIR` in tools/oracle.py); Krypton Egg 4.0 (1996, a rewrite on a new engine) is reconstructed separately in `D:/Prog/ke4_recon`; its files moved there |
 | `manifest.json` | the one canonical status file: original identities, functions/regions, status |
 | `src/`, `asm/` | canonical reconstructed C / hand-written assembly (only verified material); 8.3 module names (`ball.c`, `menu.c`, `modplay.asm`, ...), shared types and constants in `src/{hw,vga,gfx,sound,game}.h` (hashes recorded in manifest.json `headers`) |
 | `tools/` | small deterministic tools (see below) |
